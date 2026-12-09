@@ -7,57 +7,45 @@ class Metodo(BaseModel):
    id: Optional[int] = None
    nombre: str
    borrado: bool | None = False
-
-class Frecuencia(BaseModel):
+class Resistencia(BaseModel):
    model_config = ConfigDict(from_attributes=True)
    id: Optional[int] = None
-   nombre: str
    tipo: int
+   nombre: str
+   valor: int
    borrado: bool | None = False
-
-class Bias(BaseModel):
+class Ganancia(BaseModel):
    model_config = ConfigDict(from_attributes=True)
    id: Optional[int] = None
-   valor: float
+   valor: int
    borrado: bool | None = False
-
-class Funcion(BaseModel):
+class Voltaje(BaseModel):
+   model_config = ConfigDict(from_attributes=True)
+   id: Optional[int] = None
+   valor: int
+   borrado: bool | None = False
+class Calibracion(BaseModel):
+   model_config = ConfigDict(from_attributes=True)
+   id: Optional[int] = None
+   tipo: int
+   nombre: str
+   valor: int
+   borrado: bool | None = False
+class Placa(BaseModel):
    model_config = ConfigDict(from_attributes=True)
    id: Optional[int] = None
    nombre: str
-   descripcion: str
    borrado: bool | None = False
-
-class Selector(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
-   id: Optional[int] = None
-   nombre: str
-   borrado: bool | None = False
-
 class Item(BaseModel):
    model_config = ConfigDict(from_attributes=True)
    id: Optional[int] = None
    nombre: str
    borrado: bool | None = False
-
 class Perfil(BaseModel):
    model_config = ConfigDict(from_attributes=True)
    id: Optional[int] = None
    nombre: str
    borrado: bool | None = False
-
-class Canal(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
-   id: Optional[int] = None
-   metodo_id: int  # clave foránea
-   nombre: str
-   inyeccion1: int
-   inyeccion2: int
-   medicion1: int
-   medicion2: int
-   habilitado: bool | None = True
-   borrado: bool | None = False
-   metodo: Optional[Metodo] = None  # relación
 
 # -------------------------------------
 class UsuarioBase(BaseModel):
@@ -74,12 +62,10 @@ class UsuarioResponse(UsuarioBase):
    id: Optional[int] = None
    perfil: Optional[Perfil] = None  # relación
 class LoginRequest(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
    email: EmailStr
    password: str
    vencimiento: Optional[datetime] = None
 class ResetPasswordRequest(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
    id: int
 class Usuario(BaseModel):
    model_config = ConfigDict(from_attributes=True)
@@ -97,59 +83,6 @@ class Usuario(BaseModel):
    # fechacreacion: datetime | None = None
    # fechamodificacion: datetime | None = None
 # -------------------------------------
-
-class Configuracion(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
-   id: Optional[int] = None
-   frecuencia_id: int  # clave foránea
-   bias_id: int  # clave foránea
-   funcion_id: int  # clave foránea
-   usuario_id: int  # clave foránea
-   nombre: str
-   frecuencia_inicial: int
-   frecuencia_cantidad: int
-   frecuencia_final: int
-   voltaje: float
-   borrado: bool | None = False
-   frecuencia: Optional[Frecuencia] = None  # relación
-   bias: Optional[Bias] = None  # relación
-   funcion: Optional[Funcion] = None  # relación
-   usuario: Optional[UsuarioResponse] = None # no Usuario
-
-class Pin_Gpio(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
-   id: Optional[int] = None
-   selector_id: int  # clave foránea
-   pin_ms: int
-   pin_rb: int
-   gpio_rb: int
-   borrado: bool | None = False
-   selector: Optional[Selector] = None  # relación
-
-class Medicion(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
-   id: Optional[int] = None
-   canal_id: int  # clave foránea
-   configuracion_id: int  # clave foránea
-   valor: float
-   complemento: float
-   estado: float
-   rango: float
-   frecuencia: int
-   fecha_creacion: Optional[datetime] = None
-   fecha_modificacion: Optional[datetime] = None
-   borrado: bool | None = False
-   canal: Optional[Canal] = None  # relación
-   configuracion: Optional[Configuracion] = None  # relación
-
-class Selector_Configuracion(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
-   selector_id: int  # clave foránea
-   configuracion_id: int  # clave foránea
-   borrado: bool | None = False
-   selector: Optional[Selector] = None  # relación
-   configuracion: Optional[Configuracion] = None  # relación
-
 class Item_Perfil(BaseModel):
    model_config = ConfigDict(from_attributes=True)
    item_id: int  # clave foránea
@@ -158,12 +91,77 @@ class Item_Perfil(BaseModel):
    borrado: bool | None = False
    item: Optional[Item] = None  # relación
    perfil: Optional[Perfil] = None  # relación
+class Canal(BaseModel):
+   model_config = ConfigDict(from_attributes=True)
+   id: Optional[int] = None
+   metodo_id: int  # clave foránea
+   nombre: str
+   inyeccion: int
+   medicion: int
+   borrado: bool | None = False
+   metodo: Optional[Metodo] = None  # relación
+class Pin_Gpio(BaseModel):
+   model_config = ConfigDict(from_attributes=True)
+   id: Optional[int] = None
+   placa_id: int  # clave foránea
+   pin_placa: int
+   pin_rb: int
+   gpio_rb: int
+   borrado: bool | None = False
+   placa: Optional[Placa] = None  # relación
+
+class Configuracion(BaseModel):
+   model_config = ConfigDict(from_attributes=True)
+   id: Optional[int] = None
+   voltaje_id: int  # clave foránea
+   ganancia_id: int  # clave foránea
+   resistencia_id: int  # clave foránea
+   usuario_id: int  # clave foránea
+   nombre: str
+   ciclos: int
+   reloj: int
+   repeticion: int
+   frecuencia_inicial: int
+   frecuencia_incremento: int
+   frecuencia_puntos: int
+   borrado: bool | None = False
+   voltaje: Optional[Voltaje] = None  # relación
+   ganancia: Optional[Ganancia] = None  # relación
+   resistencia: Optional[Resistencia] = None  # relación
+   usuario: Optional[UsuarioResponse] = None # no Usuario
+
+class Medicion(BaseModel):
+   model_config = ConfigDict(from_attributes=True)
+   id: Optional[int] = None
+   configuracion_id: int  # clave foránea
+   canal_id: int  # clave foránea
+   calibracion_id: int  # clave foránea
+   usuario_id: int  # clave foránea
+   valor: float
+   complemento: float
+   frecuencia: int
+   fecha_creacion: Optional[datetime] = None
+   fecha_modificacion: Optional[datetime] = None
+   borrado: bool | None = False
+
+   configuracion: Optional[Configuracion] = None  # relación
+   canal: Optional[Canal] = None  # relación
+   calibracion: Optional[Calibracion] = None  # relación
+   usuario: Optional[UsuarioResponse] = None  # relación
 
 # === Modelo para el Envío de Correo ===
 class Aviso(BaseModel):
-   model_config = ConfigDict(from_attributes=True)
    asunto: str
    email_destino: EmailStr  # La dirección de correo a la que se enviará el aviso
    # Quien se contacta
    nombre: str
    mensaje: str
+
+# === Guanaco ===
+class GuanacoCalibrar(BaseModel):
+    configuracion_id: int
+    calibracion_id: int
+class GuanacoMedir(BaseModel):
+    configuracion_id: int
+    canal_id: int
+    calibracion_id: int

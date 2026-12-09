@@ -11,34 +11,42 @@ class Metodo(Base):
    nombre = Column(String, unique=True, nullable=False)
    borrado = Column(Boolean, nullable=False, server_default="false", default=False)
 
-class Frecuencia(Base):
-   __tablename__ = "frecuencia"
+class Resistencia(Base):
+   __tablename__ = "resistencia"
    __table_args__ = {"schema": "public"}
 
    id = Column(Integer, primary_key=True, index=True)
-   nombre = Column(String, unique=True, nullable=False)
    tipo = Column(Integer, nullable=False)  
+   nombre = Column(String, nullable=False)
+   valor = Column(Integer, nullable=False)  
    borrado = Column(Boolean, nullable=False, server_default="false", default=False)
 
-class Bias(Base):
-   __tablename__ = "bias"
+class Ganancia(Base):
+   __tablename__ = "ganancia"
    __table_args__ = {"schema": "public"}
 
    id = Column(Integer, primary_key=True, index=True)
-   valor = Column(Numeric(3,2), unique=True, nullable=False)
+   valor = Column(Integer, unique=True, nullable=False)
    borrado = Column(Boolean, nullable=False, server_default="false", default=False)
-
-class Funcion(Base):
-   __tablename__ = "funcion"
+class Voltaje(Base):
+   __tablename__ = "voltaje"
    __table_args__ = {"schema": "public"}
 
    id = Column(Integer, primary_key=True, index=True)
+   valor = Column(Integer, unique=True, nullable=False)
+   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
+class Calibracion(Base):
+   __tablename__ = "calibracion"
+   __table_args__ = {"schema": "public"}
+
+   id = Column(Integer, primary_key=True, index=True)
+   tipo = Column(Integer, unique=True, nullable=False)  
    nombre = Column(String, unique=True, nullable=False)
-   descripcion = Column(String, nullable=False)
+   valor = Column(Integer, nullable=False)  
    borrado = Column(Boolean, nullable=False, server_default="false", default=False)
 
-class Selector(Base):
-   __tablename__ = "selector"
+class Placa(Base):
+   __tablename__ = "placa"
    __table_args__ = {"schema": "public"}
 
    id = Column(Integer, primary_key=True, index=True)
@@ -60,24 +68,6 @@ class Perfil(Base):
    id = Column(Integer, primary_key=True, index=True)
    nombre = Column(String, unique=True, nullable=False)
    borrado = Column(Boolean, nullable=False, server_default="false", default=False)
-
-
-class Canal(Base):
-   __tablename__ = "canal"
-   __table_args__ = {"schema": "public"}
-
-   id = Column(Integer, primary_key=True, index=True)
-   metodo_id = Column(Integer, ForeignKey("public.metodo.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   nombre = Column(String, nullable=False)
-   inyeccion1 = Column(Integer, nullable=False)
-   inyeccion2 = Column(Integer, nullable=False)
-   medicion1 = Column(Integer, nullable=False)
-   medicion2 = Column(Integer, nullable=False)
-   habilitado = Column(Boolean, nullable=False, server_default="true", default=True)
-   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
-
-   metodo = relationship("Metodo")  # relación
-
 class Usuario(Base):
    __tablename__ = "usuario"
    __table_args__ = {"schema": "public"}
@@ -95,77 +85,6 @@ class Usuario(Base):
    borrado = Column(Boolean, nullable=False, server_default="false", default=False)
 
    perfil = relationship("Perfil")  # relación
-
-class Configuracion(Base):
-   __tablename__ = "configuracion"
-   __table_args__ = {"schema": "public"}
-
-   id = Column(Integer, primary_key=True, index=True)
-   frecuencia_id = Column(Integer, ForeignKey("public.frecuencia.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   bias_id = Column(Integer, ForeignKey("public.bias.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   funcion_id = Column(Integer, ForeignKey("public.funcion.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   usuario_id = Column(Integer, ForeignKey("public.usuario.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   nombre = Column(String, unique=True, nullable=False)
-   frecuencia_inicial = Column(Integer, nullable=False)
-   frecuencia_cantidad = Column(Integer, nullable=False)
-   frecuencia_final = Column(Integer, nullable=False)
-   voltaje = Column(Numeric(10,4), nullable=False)
-   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
-
-   frecuencia = relationship("Frecuencia")  # relación
-   bias = relationship("Bias")  # relación
-   funcion = relationship("Funcion")  # relación
-   usuario = relationship("Usuario")  # relación
-
-class Pin_Gpio(Base):
-   __tablename__ = "pin_gpio"
-   __table_args__ = (
-    UniqueConstraint("selector_id", "pin_ms", "pin_rb", "gpio_rb", name="selector_pin_gpio_unique"),
-    {"schema": "public"})
-
-   id = Column(Integer, primary_key=True, index=True)
-   selector_id = Column(Integer, ForeignKey("public.selector.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   pin_ms = Column(Integer, nullable=False)
-   pin_rb = Column(Integer, nullable=False)
-   gpio_rb = Column(Integer, nullable=False)
-   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
-
-   selector = relationship("Selector")  # relación
-
-class Medicion(Base):
-   __tablename__ = "medicion"
-   __table_args__ = (
-      Index("idx_medicion_canal_fecha", "canal_id", "fecha_creacion"),
-      Index("idx_medicion_configuracion", "configuracion_id"),
-      {"schema": "public"}
-   )
-
-   id = Column(BigInteger, primary_key=True, index=True)
-   canal_id = Column(Integer, ForeignKey("public.canal.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   configuracion_id = Column(Integer, ForeignKey("public.configuracion.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   valor = Column(Float, nullable=False)
-   complemento = Column(Float, nullable=False)
-   estado = Column(Float, nullable=False)
-   rango = Column(Float, nullable=False)
-   frecuencia = Column(Integer, nullable=False)
-   fecha_creacion = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
-   fecha_modificacion = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
-   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
-
-   canal = relationship("Canal")  # relación
-   configuracion = relationship("Configuracion")  # relación
-
-class Selector_Configuracion(Base):
-   __tablename__ = "selector_configuracion"
-   __table_args__ = {"schema": "public"}
-
-   selector_id = Column(Integer, ForeignKey("public.selector.id", ondelete="CASCADE"), primary_key=True)
-   configuracion_id = Column(Integer, ForeignKey("public.configuracion.id", ondelete="CASCADE"), primary_key=True)
-   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
-
-   selector = relationship("Selector")  # relación
-   configuracion = relationship("Configuracion")  # relación
-
 class Item_Perfil(Base):
    __tablename__ = "item_perfil"
    __table_args__ = {"schema": "public"}
@@ -177,3 +96,73 @@ class Item_Perfil(Base):
 
    perfil = relationship("Perfil")  # relación
    item = relationship("Item")  # relación
+
+class Canal(Base):
+   __tablename__ = "canal"
+   __table_args__ = {"schema": "public"}
+
+   id = Column(Integer, primary_key=True, index=True)
+   metodo_id = Column(Integer, ForeignKey("public.metodo.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   nombre = Column(String, nullable=False)
+   inyeccion = Column(Integer, nullable=False)
+   medicion = Column(Integer, nullable=False)
+   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
+
+   metodo = relationship("Metodo")  # relación
+class Pin_Gpio(Base):
+   __tablename__ = "pin_gpio"
+   __table_args__ = {"schema": "public"}
+
+   id = Column(Integer, primary_key=True, index=True)
+   placa_id = Column(Integer, ForeignKey("public.placa.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   pin_placa = Column(Integer, nullable=False)
+   pin_rb = Column(Integer, nullable=False)
+   gpio_rb = Column(Integer, nullable=False)
+   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
+
+   placa = relationship("Placa")  # relación
+
+class Configuracion(Base):
+   __tablename__ = "configuracion"
+   __table_args__ = {"schema": "public"}
+
+   id = Column(Integer, primary_key=True, index=True)
+   voltaje_id = Column(Integer, ForeignKey("public.voltaje.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   ganancia_id = Column(Integer, ForeignKey("public.ganancia.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   resistencia_id = Column(Integer, ForeignKey("public.resistencia.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   usuario_id = Column(Integer, ForeignKey("public.usuario.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   nombre = Column(String, unique=True, nullable=False)
+   ciclos = Column(Integer, nullable=False)
+   reloj = Column(Integer, nullable=False)
+   repeticion = Column(Integer, nullable=False)
+   frecuencia_inicial = Column(Integer, nullable=False)
+   frecuencia_incremento = Column(Integer, nullable=False)
+   frecuencia_puntos = Column(Integer, nullable=False)
+   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
+
+   voltaje = relationship("Voltaje")  # relación
+   ganancia = relationship("Ganancia")  # relación
+   resistencia = relationship("Resistencia")  # relación
+   usuario = relationship("Usuario")  # relación
+
+class Medicion(Base):
+   __tablename__ = "medicion"
+   __table_args__ = {"schema": "public"}
+
+   id = Column(BigInteger, primary_key=True, index=True)
+   configuracion_id = Column(Integer, ForeignKey("public.configuracion.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   canal_id = Column(Integer, ForeignKey("public.canal.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   calibracion_id = Column(Integer, ForeignKey("public.calibracion.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   usuario_id = Column(Integer, ForeignKey("public.usuario.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   valor = Column(Float, nullable=False)
+   complemento = Column(Float, nullable=False)
+   frecuencia = Column(Integer, nullable=False)
+   fecha_creacion = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+   fecha_modificacion = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+   borrado = Column(Boolean, nullable=False, server_default="false", default=False)
+
+   configuracion = relationship("Configuracion")  # relación
+   canal = relationship("Canal")  # relación
+   calibracion = relationship("Calibracion")  # relación
+   usuario = relationship("Usuario")  # relación
+

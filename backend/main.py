@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from datetime import datetime, timedelta
 from auth import hash_password, verify_password, create_access_token, get_current_user
 from typing import List
+import guanaco_service
 
 load_dotenv()
 FRONTEND_URL = os.getenv("FRONTEND_URL","")
@@ -41,20 +42,20 @@ def get_db():
 
 # ==== DICCIONARIO CENTRAL DE TABLAS ====
 TABLAS = {
-    "metodo": {"model": models.Metodo, "schema": schemas.Metodo},
-    "frecuencia": {"model": models.Frecuencia, "schema": schemas.Frecuencia},
-    "bias": {"model": models.Bias, "schema": schemas.Bias},
-    "funcion": {"model": models.Funcion, "schema": schemas.Funcion},
-    "selector": {"model": models.Selector, "schema": schemas.Selector},
     "item": {"model": models.Item, "schema": schemas.Item},
     "perfil": {"model": models.Perfil, "schema": schemas.Perfil},
-    "canal": {"model": models.Canal, "schema": schemas.Canal},
-    "usuario": {"model": models.Usuario, "schema": schemas.UsuarioResponse},
-    "configuracion": {"model": models.Configuracion, "schema": schemas.Configuracion},
-    "pin_gpio": {"model": models.Pin_Gpio, "schema": schemas.Pin_Gpio},
-    "medicion": {"model": models.Medicion, "schema": schemas.Medicion},
-    "selector_configuracion": {"model": models.Selector_Configuracion, "schema": schemas.Selector_Configuracion},
     "item_perfil": {"model": models.Item_Perfil, "schema": schemas.Item_Perfil},
+    "usuario": {"model": models.Usuario, "schema": schemas.UsuarioResponse},
+    "pin_gpio": {"model": models.Pin_Gpio, "schema": schemas.Pin_Gpio},
+    "placa": {"model": models.Placa, "schema": schemas.Placa},
+    "voltaje": {"model": models.Voltaje, "schema": schemas.Voltaje},
+    "ganancia": {"model": models.Ganancia, "schema": schemas.Ganancia},
+    "resistencia": {"model": models.Resistencia, "schema": schemas.Resistencia},
+    "metodo": {"model": models.Metodo, "schema": schemas.Metodo},
+    "calibracion": {"model": models.Calibracion, "schema": schemas.Calibracion},
+    "canal": {"model": models.Canal, "schema": schemas.Canal},
+    "configuracion": {"model": models.Configuracion, "schema": schemas.Configuracion},
+    "medicion": {"model": models.Medicion, "schema": schemas.Medicion},
 }
 def get_model(tabla: str):
     if tabla not in TABLAS: raise HTTPException(404, "Tabla no encontrada")
@@ -62,6 +63,178 @@ def get_model(tabla: str):
 def get_schema(tabla: str):
     if tabla not in TABLAS: raise HTTPException(404, "Tabla no encontrada")
     return TABLAS[tabla]["schema"]
+
+# ==== GUANACO ====
+# INFO
+@app.get("/guanaco/info/")
+def guanaco_info(db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    try:
+        return guanaco_service.info()
+    except (RuntimeError, TimeoutError, ValueError) as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(500, f"Error de conexión con Guanaco: {e}")
+
+# APLICAR
+@app.post("/guanaco/aplicar/{configuracion_id}/")
+def guanaco_aplicar(configuracion_id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    cfg = db.query(models.Configuracion).filter(
+        models.Configuracion.id == configuracion_id,
+        models.Configuracion.borrado == False
+    ).first()
+    if not cfg:
+        raise HTTPException(404, "Configuración no encontrada")
+
+    # Cast para que Pylance los tome como int y no como Column
+    frecuencia_inicial = cast(int, cfg.frecuencia_inicial)
+    frecuencia_incremento = cast(int, cfg.frecuencia_incremento)
+    frecuencia_puntos = cast(int, cfg.frecuencia_puntos)
+    repeticion = cast(int, cfg.repeticion)
+    ciclos = cast(int, cfg.ciclos)
+    reloj = cast(int, cfg.reloj)
+
+    frecuencia_final = frecuencia_inicial + frecuencia_incremento * (frecuencia_puntos - 1)
+    if frecuencia_final > 100000:
+        raise HTTPException(400, f"El barrido supera 100 kHz: llega a {frecuencia_final} Hz")
+
+    try:
+        guanaco_service.aplicar_configuracion({
+            "configuracion_id": cfg.id,
+            "rfb_tipo": cast(int, cfg.resistencia.tipo),
+            "voltaje_valor": cast(int, cfg.voltaje.valor),
+            "ganancia_valor": cast(int, cfg.ganancia.valor),
+            "ciclos": ciclos,
+            "reloj": reloj,
+            "frecuencia_inicial": frecuencia_inicial,
+            "frecuencia_incremento": frecuencia_incremento,
+            "frecuencia_puntos": frecuencia_puntos,
+            "repeticion": repeticion,
+        })
+    except (RuntimeError, TimeoutError, ValueError) as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(500, f"Error de conexión con Guanaco: {e}")
+
+    return {
+        "message": "Configuración aplicada",
+        "configuracion_id": cfg.id,
+        "rfb_tipo": cast(int, cfg.resistencia.tipo),
+        "rfb_valor_ohm": cast(int, cfg.resistencia.valor),
+        "voltaje": cast(int, cfg.voltaje.valor),
+        "ganancia": cast(int, cfg.ganancia.valor),
+        "barrido": f"{frecuencia_inicial} a {frecuencia_final} Hz",
+        "calibrado": False,
+    }
+
+# CALIBRAR
+@app.post("/guanaco/calibrar/")
+def guanaco_calibrar(req: schemas.GuanacoCalibrar, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    cal = db.query(models.Calibracion).filter(
+        models.Calibracion.id == req.calibracion_id,
+        models.Calibracion.borrado == False
+    ).first()
+    if not cal:
+        raise HTTPException(404, "Calibración no encontrada")
+
+    zcal = cast(int, cal.valor)
+
+    if zcal < 1:
+        raise HTTPException(400, "zcal debe ser >= 1")
+
+    if guanaco_service._config_activa_id != req.configuracion_id:
+        raise HTTPException(400, "Primero debés aplicar la configuración con /guanaco/aplicar/")
+
+    try:
+        guanaco_service.calibrar(cast(int, cal.tipo), zcal)
+    except (RuntimeError, TimeoutError, ValueError) as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(500, f"Error de conexión con Guanaco: {e}")
+
+    return {
+        "message": f"Calibrado con {cal.nombre} = {zcal} Ω",
+        "configuracion_id": req.configuracion_id,
+        "calibracion_id": req.calibracion_id,
+        "calibracion_tipo": cast(int, cal.tipo),
+        "zcal": zcal,
+        "calibrado": True,
+    }
+
+# ==== MEDICION ====
+@app.post("/guanaco/medir/")
+def guanaco_medir(req: schemas.GuanacoMedir, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    import math
+
+    cfg = db.query(models.Configuracion).filter(
+        models.Configuracion.id == req.configuracion_id,
+        models.Configuracion.borrado == False
+    ).first()
+    if not cfg:
+        raise HTTPException(404, "Configuración no encontrada")
+    
+    canal = db.query(models.Canal).filter(
+        models.Canal.id == req.canal_id,
+        models.Canal.borrado == False
+    ).first()
+    if not canal:
+        raise HTTPException(404, "Canal no encontrado")
+
+    cal = db.query(models.Calibracion).filter(
+        models.Calibracion.id == req.calibracion_id,
+        models.Calibracion.borrado == False
+    ).first()
+    if not cal:
+        raise HTTPException(404, "Calibración no encontrada")
+
+    if guanaco_service._config_activa_id != req.configuracion_id:
+        raise HTTPException(400, "Primero debés aplicar la configuración con /guanaco/aplicar/")
+
+    try:
+        datos = guanaco_service.medir(cast(int, cal.tipo))
+    except (RuntimeError, TimeoutError, ValueError) as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(500, f"Error de conexión con Guanaco: {e}")
+
+    filas = []
+    for f, imp in zip(datos["frequency"], datos["impedance"]):
+        # Soporta los 3 formatos que puede devolver el firmware:
+        # [re, im] | {"re":..., "im":...} | {"real":..., "imag":...}
+        if isinstance(imp, (list, tuple)):
+            re, im = float(imp[0]), float(imp[1])
+        elif isinstance(imp, dict):
+            re = float(imp.get("re", imp.get("real", 0)))
+            im = float(imp.get("im", imp.get("imag", imp.get("imaginary", 0))))
+        else:
+            # Si viene solo un numero, es |Z| sin fase
+            re, im = float(imp), 0.0
+
+        valor_medido = math.hypot(re, im)
+        complemento_medido = math.degrees(math.atan2(im, re))
+
+        filas.append(models.Medicion(
+            configuracion_id=req.configuracion_id,
+            canal_id=req.canal_id,
+            calibracion_id=req.calibracion_id,
+            usuario_id=current_user["user_id"],
+            valor=valor_medido,
+            complemento=complemento_medido,
+            frecuencia=int(f),
+        ))
+
+    db.add_all(filas)
+    db.commit()
+
+    return {
+        "message": f"Medición guardada: {len(filas)} puntos",
+        "configuracion_id": req.configuracion_id,
+        "configuracion": cfg.nombre,
+        "canal": canal.nombre,
+        "calibracion": cal.nombre,
+        "puntos": len(filas),
+        "primera_frecuencia": filas[0].frecuencia if filas else None,
+        "ultima_frecuencia": filas[-1].frecuencia if filas else None,
+    }
 
 # ==== AUTH ====
 def traer_items(perfil_id: int, db: Session):

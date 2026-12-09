@@ -5,17 +5,15 @@ from sqlalchemy import inspect
 from typing import List
 
 RELACIONES_POR_TABLA = {
-    "canal": ["metodo"],
-    "usuario": ["perfil"],
-    "configuracion": ["frecuencia", "bias", "funcion", "usuario"],
-    "pin_gpio": ["selector"],
-    "medicion": ["canal", "configuracion"],
-    "selector_configuracion": ["selector", "configuracion"],
     "item_perfil": ["item", "perfil"],
+    "pin_gpio": ["placa"],
+    "usuario": ["perfil"],
+    "canal": ["metodo"],
+    "medicion": ["configuracion", "canal", "calibracion", "usuario"],
+    "configuracion": ["voltaje", "ganancia", "resistencia", "usuario"],
 }
 
 PK_COMPUESTA = {
-    "selector_configuracion": ["selector_id", "configuracion_id"],
     "item_perfil": ["item_id", "perfil_id"]
 }
 
