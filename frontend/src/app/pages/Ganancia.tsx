@@ -4,31 +4,28 @@ import { Fab, Paper, Tooltip, useTheme } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { Add, Delete, Edit } from "@mui/icons-material";
 import { useState } from "react";
-import type { Ifrecuencia } from "../models/Itablas";
+import type { Iganancia } from "../models/Itablas";
 import { deletedFisico } from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
 import { toast } from "react-toastify";
 import { Leer } from "../hooks/Leer";
 import AlertDialog from "../hooks/AlertDialog";
-import { FrecuenciaForm } from "../components/FrecuenciaForm";
+import { GananciaForm } from "../components/GananciaForm";
 
-export const Frecuencia = () => {
+export const Ganancia = () => {
   //Leer
   const dispatch = useDispatch<AppDispatch>();
   const theme = useTheme();
 
-  const frecuencias = useSelector(
-    (state: RootState) => state.frecuencia.frecuencia,
-  );
+  const ganancias = useSelector((state: RootState) => state.ganancia.ganancia);
 
   // Columnas
   const columns: GridColDef[] = [
-    { field: "nombre", headerName: "Nombre", flex: 1 },
-    { field: "tipo", headerName: "Tipo", flex: 1 },
+    { field: "valor", headerName: "Valor", flex: 1 },
     {
       field: "acciones",
       headerName: "Acciones",
-      flex: 0.2,
+      flex: 0.1,
       sortable: false,
       filterable: false,
       headerAlign: "center",
@@ -77,14 +74,14 @@ export const Frecuencia = () => {
 
   // Agregar - Modificar
   const [modalAbrir, setModalAbrir] = useState(false);
-  const [editState, setEditState] = useState<Ifrecuencia | null>(null);
+  const [editState, setEditState] = useState<Iganancia | null>(null);
 
   //Borrar
   const [Id, setId] = useState<number | null>(null); // ID a eliminar o blanquear
   const [openDialog, setOpenDialog] = useState(false);
   const handleDialogClose = (confirmDelete: boolean) => {
     if (confirmDelete && Id !== null) {
-      dispatch(deletedFisico("frecuencia", actionCreatorMap, Id, true, true))
+      dispatch(deletedFisico("ganancia", actionCreatorMap, Id, true, true))
         .then(() => toast.error("Elemento eliminado"))
         .catch(() => toast.error("Error al eliminar el elemento"));
     }
@@ -94,8 +91,8 @@ export const Frecuencia = () => {
 
   return (
     <>
-      <Leer tabla="frecuencia" conRelaciones={false} otrasTablas={[]} />
-      {frecuencias && (
+      <Leer tabla="ganancia" conRelaciones={false} otrasTablas={[]} />
+      {ganancias && (
         <>
           <div>
             <div
@@ -111,7 +108,7 @@ export const Frecuencia = () => {
                 borderRadius: theme.shape.borderRadius,
               }}
             >
-              <h2>Frecuencia</h2>
+              <h2>Ganancia</h2>
               <div style={{ textAlign: "end" }}>
                 <Tooltip title="Agregar">
                   <Fab
@@ -131,7 +128,7 @@ export const Frecuencia = () => {
 
             <Paper>
               <DataGrid
-                rows={frecuencias}
+                rows={ganancias}
                 columns={columns}
                 initialState={{
                   pagination: { paginationModel: paginationModels },
@@ -150,7 +147,7 @@ export const Frecuencia = () => {
           </div>
 
           {/* Alta - Modificaciones */}
-          <FrecuenciaForm
+          <GananciaForm
             open={modalAbrir}
             onClose={() => (setModalAbrir(false), setEditState(null))}
             editState={editState}

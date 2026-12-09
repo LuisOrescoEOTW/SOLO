@@ -24,14 +24,12 @@ export const Pin_Gpio = () => {
   // Columnas
   const columns: GridColDef[] = [
     {
-      field: "selector.nombre",
-      headerName: "Selector",
+      field: "placa.nombre",
+      headerName: "Placa",
       flex: 1,
-      renderCell: (params) => (
-        <>{params.row?.selector?.nombre ?? "Sin selector"}</>
-      ),
+      renderCell: (params) => <>{params.row?.placa?.nombre ?? "Sin placa"}</>,
     },
-    { field: "pin_ms", headerName: "Pin MS", flex: 1 },
+    { field: "pin_placa", headerName: "Pin Placa", flex: 1 },
     { field: "pin_rb", headerName: "Pin RB", flex: 1 },
     { field: "gpio_rb", headerName: "Gpio RB", flex: 1 },
     {
@@ -103,7 +101,7 @@ export const Pin_Gpio = () => {
 
   return (
     <>
-      <Leer tabla="pin_gpio" conRelaciones={true} otrasTablas={["selector"]} />
+      <Leer tabla="pin_gpio" conRelaciones={true} otrasTablas={["placa"]} />
       {pines_gpios && (
         <>
           <div>

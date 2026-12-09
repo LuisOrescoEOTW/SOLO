@@ -7,7 +7,7 @@ import {
   TextField,
   useTheme,
 } from "@mui/material";
-import type { Ifuncion } from "../models/Itablas";
+import type { Ivoltaje } from "../models/Itablas";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../redux/store";
 import { Controller, useForm } from "react-hook-form";
@@ -19,18 +19,17 @@ import { toast } from "react-toastify";
 interface Props {
   open: boolean;
   onClose: () => void;
-  editState: Ifuncion | null;
+  editState: Ivoltaje | null;
 }
 
-export const FuncionForm = ({ open, onClose, editState }: Props) => {
+export const VoltajeForm = ({ open, onClose, editState }: Props) => {
   const theme = useTheme();
   //Leer
   const dispatch = useDispatch<AppDispatch>();
 
   // Hook useForm
   const inicialState = {
-    nombre: "",
-    descripcion: "",
+    valor: 1,
   };
 
   const {
@@ -38,7 +37,7 @@ export const FuncionForm = ({ open, onClose, editState }: Props) => {
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm<Ifuncion>({ defaultValues: inicialState });
+  } = useForm<Ivoltaje>({ defaultValues: inicialState });
 
   // Resetear el formulario con los valores de editState cuando cambia
   useEffect(() => {
@@ -50,9 +49,9 @@ export const FuncionForm = ({ open, onClose, editState }: Props) => {
   }, [editState, reset]);
 
   // Guardar (Agregar/Editar)
-  const onSubmit = (data: Ifuncion) => {
+  const onSubmit = (data: Ivoltaje) => {
     if (editState) {
-      dispatch(put("funcion", actionCreatorMap, data.id ?? 0, data, true, true))
+      dispatch(put("voltaje", actionCreatorMap, data.id ?? 0, data, true, true))
         .then(() => {
           toast.info("Elemento modificado");
           reset(inicialState);
@@ -62,7 +61,7 @@ export const FuncionForm = ({ open, onClose, editState }: Props) => {
           toast.error("Error al modificar el elemento. Posible duplicado"),
         );
     } else {
-      dispatch(post("funcion", actionCreatorMap, data, true, true))
+      dispatch(post("voltaje", actionCreatorMap, data, true, true))
         .then(() => {
           toast.success("Elemento agregado");
           reset(inicialState);
@@ -87,41 +86,25 @@ export const FuncionForm = ({ open, onClose, editState }: Props) => {
           m: 1,
         }}
       >
-        {editState ? "Editar Función" : "Nueva Función"}
+        {editState ? "Editar Voltaje" : "Nuevo Voltaje"}
       </DialogTitle>
 
       <DialogContent>
-        {/* Nombre */}
+        {/* Valor */}
         <Controller
-          name="nombre"
+          name="valor"
           control={control}
-          rules={{ required: "El nombre es obligatorio" }}
+          rules={{ required: "El valor es obligatorio" }}
           render={({ field }) => (
             <TextField
               {...field}
               autoFocus
+              type="number"
               margin="dense"
-              label="Nombre"
+              label="Valor"
               fullWidth
-              error={!!errors.nombre}
-              helperText={errors.nombre?.message}
-            />
-          )}
-        />
-        {/* Descripción */}
-        <Controller
-          name="descripcion"
-          control={control}
-          rules={{ required: "La descripción es obligatoria" }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              autoFocus
-              margin="dense"
-              label="Descripción"
-              fullWidth
-              error={!!errors.descripcion}
-              helperText={errors.descripcion?.message}
+              error={!!errors.valor}
+              helperText={errors.valor?.message}
             />
           )}
         />

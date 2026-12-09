@@ -35,14 +35,20 @@ export const Medicion = () => {
       flex: 0.6,
       renderCell: (params) => <>{params.row?.canal?.nombre ?? "Sin canal"}</>,
     },
+    {
+      field: "calibracion.nombre",
+      headerName: "Calibración",
+      flex: 1,
+      renderCell: (params) => (
+        <>{params.row?.calibracion?.nombre ?? "Sin calibración"}</>
+      ),
+    },
     { field: "valor", headerName: "Valor", flex: 1 },
     { field: "complemento", headerName: "Complemento", flex: 1 },
-    { field: "estado", headerName: "Estado", flex: 1 },
-    { field: "rango", headerName: "Rango", flex: 1 },
     { field: "frecuencia", headerName: "Frecuencia", flex: 1 },
     {
       field: "fecha_creacion",
-      headerName: "Fecha Creación",
+      headerName: "Creación",
       renderCell: (params) => (
         <>
           {params.row?.fecha_creacion
@@ -54,7 +60,7 @@ export const Medicion = () => {
     },
     {
       field: "fecha_modificacion",
-      headerName: "Fecha Modificación",
+      headerName: "Modificación",
       renderCell: (params) => (
         <>
           {params.row?.fecha_modificacion
@@ -65,6 +71,14 @@ export const Medicion = () => {
         </>
       ),
       flex: 1,
+    },
+    {
+      field: "usuario.nombre",
+      headerName: "Usuario",
+      flex: 1,
+      renderCell: (params) => (
+        <>{params.row?.usuario?.nombre ?? "Sin usuario"}</>
+      ),
     },
     {
       field: "acciones",
@@ -137,7 +151,7 @@ export const Medicion = () => {
       <Leer
         tabla="medicion"
         conRelaciones={true}
-        otrasTablas={["configuracion", "canal"]}
+        otrasTablas={["configuracion", "canal", "calibracion"]}
       />
       {mediciones && (
         <>

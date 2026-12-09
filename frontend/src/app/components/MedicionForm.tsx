@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import type { Icanal, Iconfiguracion, Imedicion } from "../models/Itablas";
+import type {
+  Icalibracion,
+  Icanal,
+  Iconfiguracion,
+  Imedicion,
+} from "../models/Itablas";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../redux/store";
 import { Controller, useForm } from "react-hook-form";
@@ -12,6 +17,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  FormHelperText,
+  InputLabel,
   MenuItem,
   Select,
   TextField,
@@ -32,15 +40,17 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
     (state: RootState) => state.configuracion?.configuracion || [],
   );
   const canales = useSelector((state: RootState) => state.canal?.canal || []);
+  const calibraciones = useSelector(
+    (state: RootState) => state.calibracion?.calibracion || [],
+  );
 
   // Hook useForm
   const inicialState = {
     configuracion_id: configuraciones[0]?.id ?? 1,
     canal_id: canales[0]?.id ?? 1,
+    calibracion_id: calibraciones[0]?.id ?? 1,
     valor: 1,
     complemento: 1,
-    estado: 1,
-    rango: 1,
     frecuencia: 1,
   };
 
@@ -112,24 +122,31 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
           control={control}
           rules={{ required: "La configuración es obligatoria" }}
           render={({ field }) => (
-            <Select
-              {...field}
+            <FormControl
               fullWidth
               margin="dense"
-              value={field.value ?? ""}
-              onChange={(e) => field.onChange(Number(e.target.value))}
-              displayEmpty
-              sx={{ mt: 2 }}
+              error={!!errors.configuracion_id}
             >
-              <MenuItem value="">
-                <em>Seleccione una configuración</em>
-              </MenuItem>
-              {configuraciones.map((configuracion: Iconfiguracion) => (
-                <MenuItem key={configuracion.id} value={configuracion.id}>
-                  {configuracion.nombre}
-                </MenuItem>
-              ))}
-            </Select>
+              <InputLabel id="label-configuracion">Configuración</InputLabel>
+              <Select
+                {...field}
+                labelId="label-configuracion"
+                label="Configuración"
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(Number(e.target.value))}
+              >
+                {configuraciones.map((c: Iconfiguracion) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.nombre}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.configuracion_id && (
+                <FormHelperText>
+                  {errors.configuracion_id.message as string}
+                </FormHelperText>
+              )}
+            </FormControl>
           )}
         />
         {/* Canal */}
@@ -138,24 +155,60 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
           control={control}
           rules={{ required: "El canal es obligatorio" }}
           render={({ field }) => (
-            <Select
-              {...field}
+            <FormControl fullWidth margin="dense" error={!!errors.canal_id}>
+              <InputLabel id="label-canal">Canal</InputLabel>
+              <Select
+                {...field}
+                labelId="label-canal"
+                label="Canal"
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(Number(e.target.value))}
+              >
+                {canales.map((c: Icanal) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.nombre}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.canal_id && (
+                <FormHelperText>
+                  {errors.canal_id.message as string}
+                </FormHelperText>
+              )}
+            </FormControl>
+          )}
+        />
+        {/* Calibración */}
+        <Controller
+          name="calibracion_id"
+          control={control}
+          rules={{ required: "La calibración es obligatoria" }}
+          render={({ field }) => (
+            <FormControl
               fullWidth
               margin="dense"
-              value={field.value ?? ""}
-              onChange={(e) => field.onChange(Number(e.target.value))}
-              displayEmpty
-              sx={{ mt: 2 }}
+              error={!!errors.calibracion_id}
             >
-              <MenuItem value="">
-                <em>Seleccione un canal</em>
-              </MenuItem>
-              {canales.map((canal: Icanal) => (
-                <MenuItem key={canal.id} value={canal.id}>
-                  {canal.nombre}
-                </MenuItem>
-              ))}
-            </Select>
+              <InputLabel id="label-calibracion">Calibración</InputLabel>
+              <Select
+                {...field}
+                labelId="label-calibracion"
+                label="Calibración"
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(Number(e.target.value))}
+              >
+                {calibraciones.map((c: Icalibracion) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.tipo} : {c.nombre} : {c.valor}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.canal_id && (
+                <FormHelperText>
+                  {errors.canal_id.message as string}
+                </FormHelperText>
+              )}
+            </FormControl>
           )}
         />
         {/* Valor */}
@@ -192,42 +245,6 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
               fullWidth
               error={!!errors.complemento}
               helperText={errors.complemento?.message}
-              sx={{ mt: 2 }}
-            />
-          )}
-        />
-        {/* Estado */}
-        <Controller
-          name="estado"
-          control={control}
-          rules={{ required: "El estado es obligatorio" }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              autoFocus
-              margin="dense"
-              label="Estado"
-              fullWidth
-              error={!!errors.estado}
-              helperText={errors.estado?.message}
-              sx={{ mt: 2 }}
-            />
-          )}
-        />
-        {/* Rango */}
-        <Controller
-          name="rango"
-          control={control}
-          rules={{ required: "El rango es obligatorio" }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              autoFocus
-              margin="dense"
-              label="Rango"
-              fullWidth
-              error={!!errors.rango}
-              helperText={errors.rango?.message}
               sx={{ mt: 2 }}
             />
           )}

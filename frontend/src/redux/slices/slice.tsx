@@ -5,16 +5,16 @@ import type { Iusuario } from "../../app/models/auth/Iusuario";
 import type { Ihabilbloq } from "../../app/models/Ihabil";
 import type { Iitem_perfil } from "../../app/models/Iitem_perfil";
 import type {
-  Ibias,
+  Iganancia,
   Icanal,
   Iconfiguracion,
-  Ifrecuencia,
-  Ifuncion,
+  Ivoltaje,
+  Iresistencia,
   Imedicion,
   Imetodo,
   Ipin_gpio,
-  Iselector,
-  Iselector_configuracion,
+  Iplaca,
+  Icalibracion,
 } from "../../app/models/Itablas";
 
 export const perfilSlice = createSlice({
@@ -84,47 +84,47 @@ export const metodoSlice = createSlice({
     },
   },
 });
-export const frecuenciaSlice = createSlice({
-  name: "frecuencia",
+export const voltajeSlice = createSlice({
+  name: "voltaje",
   initialState: {
-    frecuencia: [] as Ifrecuencia[],
+    voltaje: [] as Ivoltaje[],
   },
   reducers: {
-    frecuencia: (state, action) => {
-      state.frecuencia = action.payload.frecuencia;
+    voltaje: (state, action) => {
+      state.voltaje = action.payload.voltaje;
     },
   },
 });
-export const biasSlice = createSlice({
-  name: "bias",
+export const gananciaSlice = createSlice({
+  name: "ganancia",
   initialState: {
-    bias: [] as Ibias[],
+    ganancia: [] as Iganancia[],
   },
   reducers: {
-    bias: (state, action) => {
-      state.bias = action.payload.bias;
+    ganancia: (state, action) => {
+      state.ganancia = action.payload.ganancia;
     },
   },
 });
-export const funcionSlice = createSlice({
-  name: "funcion",
+export const resistenciaSlice = createSlice({
+  name: "resistencia",
   initialState: {
-    funcion: [] as Ifuncion[],
+    resistencia: [] as Iresistencia[],
   },
   reducers: {
-    funcion: (state, action) => {
-      state.funcion = action.payload.funcion;
+    resistencia: (state, action) => {
+      state.resistencia = action.payload.resistencia;
     },
   },
 });
-export const selectorSlice = createSlice({
-  name: "selector",
+export const placaSlice = createSlice({
+  name: "placa",
   initialState: {
-    selector: [] as Iselector[],
+    placa: [] as Iplaca[],
   },
   reducers: {
-    selector: (state, action) => {
-      state.selector = action.payload.selector;
+    placa: (state, action) => {
+      state.placa = action.payload.placa;
     },
   },
 });
@@ -172,14 +172,14 @@ export const medicionSlice = createSlice({
     },
   },
 });
-export const selector_configuracionSlice = createSlice({
-  name: "selector_configuracion",
+export const calibracionSlice = createSlice({
+  name: "calibracion",
   initialState: {
-    selector_configuracion: [] as Iselector_configuracion[],
+    calibracion: [] as Icalibracion[],
   },
   reducers: {
-    selector_configuracion: (state, action) => {
-      state.selector_configuracion = action.payload.selector_configuracion;
+    calibracion: (state, action) => {
+      state.calibracion = action.payload.calibracion;
     },
   },
 });
@@ -190,12 +190,12 @@ export const { item_perfil } = item_perfilSlice.actions;
 export const { usuario } = usuarioSlice.actions;
 export const { habil } = habilSlice.actions;
 export const { metodo } = metodoSlice.actions;
-export const { frecuencia } = frecuenciaSlice.actions;
-export const { bias } = biasSlice.actions;
-export const { funcion } = funcionSlice.actions;
-export const { selector } = selectorSlice.actions;
+export const { voltaje } = voltajeSlice.actions;
+export const { ganancia } = gananciaSlice.actions;
+export const { resistencia } = resistenciaSlice.actions;
+export const { placa } = placaSlice.actions;
 export const { canal } = canalSlice.actions;
 export const { configuracion } = configuracionSlice.actions;
 export const { pin_gpio } = pin_gpioSlice.actions;
 export const { medicion } = medicionSlice.actions;
-export const { selector_configuracion } = selector_configuracionSlice.actions;
+export const { calibracion } = calibracionSlice.actions;

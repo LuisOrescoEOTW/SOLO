@@ -4,28 +4,32 @@ import { Fab, Paper, Tooltip, useTheme } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { Add, Delete, Edit } from "@mui/icons-material";
 import { useState } from "react";
-import type { Ibias } from "../models/Itablas";
 import { deletedFisico } from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
 import { toast } from "react-toastify";
 import { Leer } from "../hooks/Leer";
 import AlertDialog from "../hooks/AlertDialog";
-import { BiasForm } from "../components/BiasForm";
+import type { Iresistencia } from "../models/Itablas";
+import { ResistenciaForm } from "../components/ResistenciaForm";
 
-export const Bias = () => {
+export const Resistencia = () => {
   //Leer
   const dispatch = useDispatch<AppDispatch>();
   const theme = useTheme();
 
-  const bias = useSelector((state: RootState) => state.bias.bias);
+  const resistencias = useSelector(
+    (state: RootState) => state.resistencia.resistencia,
+  );
 
   // Columnas
   const columns: GridColDef[] = [
+    { field: "tipo", headerName: "Tipo", flex: 1 },
+    { field: "nombre", headerName: "Nombre", flex: 1 },
     { field: "valor", headerName: "Valor", flex: 1 },
     {
       field: "acciones",
       headerName: "Acciones",
-      flex: 0.1,
+      flex: 0.3,
       sortable: false,
       filterable: false,
       headerAlign: "center",
@@ -74,14 +78,14 @@ export const Bias = () => {
 
   // Agregar - Modificar
   const [modalAbrir, setModalAbrir] = useState(false);
-  const [editState, setEditState] = useState<Ibias | null>(null);
+  const [editState, setEditState] = useState<Iresistencia | null>(null);
 
   //Borrar
   const [Id, setId] = useState<number | null>(null); // ID a eliminar o blanquear
   const [openDialog, setOpenDialog] = useState(false);
   const handleDialogClose = (confirmDelete: boolean) => {
     if (confirmDelete && Id !== null) {
-      dispatch(deletedFisico("bias", actionCreatorMap, Id, true, true))
+      dispatch(deletedFisico("resistencia", actionCreatorMap, Id, true, true))
         .then(() => toast.error("Elemento eliminado"))
         .catch(() => toast.error("Error al eliminar el elemento"));
     }
@@ -91,8 +95,8 @@ export const Bias = () => {
 
   return (
     <>
-      <Leer tabla="bias" conRelaciones={false} otrasTablas={[]} />
-      {bias && (
+      <Leer tabla="resistencia" conRelaciones={false} otrasTablas={[]} />
+      {resistencias && (
         <>
           <div>
             <div
@@ -108,7 +112,7 @@ export const Bias = () => {
                 borderRadius: theme.shape.borderRadius,
               }}
             >
-              <h2>Bias</h2>
+              <h2>Resistencia</h2>
               <div style={{ textAlign: "end" }}>
                 <Tooltip title="Agregar">
                   <Fab
@@ -128,7 +132,7 @@ export const Bias = () => {
 
             <Paper>
               <DataGrid
-                rows={bias}
+                rows={resistencias}
                 columns={columns}
                 initialState={{
                   pagination: { paginationModel: paginationModels },
@@ -147,7 +151,7 @@ export const Bias = () => {
           </div>
 
           {/* Alta - Modificaciones */}
-          <BiasForm
+          <ResistenciaForm
             open={modalAbrir}
             onClose={() => (setModalAbrir(false), setEditState(null))}
             editState={editState}

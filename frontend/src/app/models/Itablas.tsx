@@ -5,24 +5,24 @@ export interface Imetodo {
   nombre: string;
   borrado?: boolean | false;
 }
-export interface Ifrecuencia {
-  id?: number | 0;
-  nombre: string;
-  tipo: number;
-  borrado?: boolean | false;
-}
-export interface Ibias {
+export interface Ivoltaje {
   id?: number | 0;
   valor: number;
   borrado?: boolean | false;
 }
-export interface Ifuncion {
+export interface Iganancia {
   id?: number | 0;
-  nombre: string;
-  descripcion: string;
+  valor: number;
   borrado?: boolean | false;
 }
-export interface Iselector {
+export interface Iresistencia {
+  id?: number | 0;
+  tipo: number;
+  nombre: string;
+  valor: number;
+  borrado?: boolean | false;
+}
+export interface Iplaca {
   id?: number | 0;
   nombre: string;
   borrado?: boolean | false;
@@ -32,58 +32,59 @@ export interface Icanal {
   metodo_id: number;
   metodo?: Imetodo | null;
   nombre: string;
-  inyeccion1: number;
-  inyeccion2: number;
-  medicion1: number;
-  medicion2: number;
-  habilitado?: boolean | false;
+  inyeccion: number;
+  medicion: number;
   borrado?: boolean | false;
 }
 export interface Iconfiguracion {
   id?: number | 0;
-  frecuencia_id: number;
-  frecuencia?: Ifrecuencia | null;
-  bias_id: number;
-  bias?: Ibias | null;
-  funcion_id: number;
-  funcion?: Ifuncion | null;
+  voltaje_id: number;
+  voltaje?: Ivoltaje | null;
+  ganancia_id: number;
+  ganancia?: Iganancia | null;
+  resistencia_id: number;
+  resistencia?: Iresistencia | null;
   usuario_id: number;
   usuario?: Iusuario | null;
   nombre: string;
+  ciclos: number;
+  reloj: number;
+  repeticion: number;
   frecuencia_inicial: number;
-  frecuencia_cantidad: number;
-  frecuencia_final: number;
-  voltaje: number;
+  frecuencia_incremento: number;
+  frecuencia_puntos: number;
   borrado?: boolean | false;
 }
 export interface Ipin_gpio {
   id?: number | 0;
-  selector_id: number;
-  selector?: Iselector | null;
-  pin_ms: number;
+  placa_id: number;
+  placa?: Iplaca | null;
+  pin_placa: number;
   pin_rb: number;
   gpio_rb: number;
   borrado?: boolean | false;
 }
+export interface Icalibracion {
+  id?: number | 0;
+  tipo: number;
+  nombre: string;
+  valor: number;
+  borrado?: boolean | false;
+}
 export interface Imedicion {
   id?: number | 0;
-  canal_id: number;
-  canal?: Icanal | null;
   configuracion_id: number;
   configuracion?: Iconfiguracion | null;
+  canal_id: number;
+  canal?: Icanal | null;
+  calibracion_id: number;
+  calibracion?: Icalibracion | null;
+  usuario_id: number;
+  usuario?: Iusuario | null;
   valor: number;
   complemento: number;
-  estado: number;
-  rango: number;
   frecuencia: number;
   fecha_creacion?: Date | null;
   fecha_modificacion?: Date | null;
-  borrado?: boolean | false;
-}
-export interface Iselector_configuracion {
-  selector_id: number;
-  selector?: Iselector | null;
-  configuracion_id: number;
-  configuracion?: Iconfiguracion | null;
   borrado?: boolean | false;
 }

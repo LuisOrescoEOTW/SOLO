@@ -4,29 +4,32 @@ import { Fab, Paper, Tooltip, useTheme } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { Add, Delete, Edit } from "@mui/icons-material";
 import { useState } from "react";
-import type { Ifuncion } from "../models/Itablas";
 import { deletedFisico } from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
 import { toast } from "react-toastify";
 import { Leer } from "../hooks/Leer";
 import AlertDialog from "../hooks/AlertDialog";
-import { FuncionForm } from "../components/FuncionForm";
+import type { Icalibracion } from "../models/Itablas";
+import { CalibracionForm } from "../components/CalibracionForm";
 
-export const Funcion = () => {
+export const Calibracion = () => {
   //Leer
   const dispatch = useDispatch<AppDispatch>();
   const theme = useTheme();
 
-  const funciones = useSelector((state: RootState) => state.funcion.funcion);
+  const calibraciones = useSelector(
+    (state: RootState) => state.calibracion.calibracion,
+  );
 
   // Columnas
   const columns: GridColDef[] = [
+    { field: "tipo", headerName: "Tipo", flex: 1 },
     { field: "nombre", headerName: "Nombre", flex: 1 },
-    { field: "descripcion", headerName: "Descripción", flex: 1 },
+    { field: "valor", headerName: "Valor", flex: 1 },
     {
       field: "acciones",
       headerName: "Acciones",
-      flex: 0.2,
+      flex: 0.3,
       sortable: false,
       filterable: false,
       headerAlign: "center",
@@ -75,14 +78,14 @@ export const Funcion = () => {
 
   // Agregar - Modificar
   const [modalAbrir, setModalAbrir] = useState(false);
-  const [editState, setEditState] = useState<Ifuncion | null>(null);
+  const [editState, setEditState] = useState<Icalibracion | null>(null);
 
   //Borrar
   const [Id, setId] = useState<number | null>(null); // ID a eliminar o blanquear
   const [openDialog, setOpenDialog] = useState(false);
   const handleDialogClose = (confirmDelete: boolean) => {
     if (confirmDelete && Id !== null) {
-      dispatch(deletedFisico("funcion", actionCreatorMap, Id, true, true))
+      dispatch(deletedFisico("calibracion", actionCreatorMap, Id, true, true))
         .then(() => toast.error("Elemento eliminado"))
         .catch(() => toast.error("Error al eliminar el elemento"));
     }
@@ -92,8 +95,8 @@ export const Funcion = () => {
 
   return (
     <>
-      <Leer tabla="funcion" conRelaciones={false} otrasTablas={[]} />
-      {funciones && (
+      <Leer tabla="calibracion" conRelaciones={false} otrasTablas={[]} />
+      {calibraciones && (
         <>
           <div>
             <div
@@ -109,7 +112,7 @@ export const Funcion = () => {
                 borderRadius: theme.shape.borderRadius,
               }}
             >
-              <h2>Función</h2>
+              <h2>Calibración</h2>
               <div style={{ textAlign: "end" }}>
                 <Tooltip title="Agregar">
                   <Fab
@@ -129,7 +132,7 @@ export const Funcion = () => {
 
             <Paper>
               <DataGrid
-                rows={funciones}
+                rows={calibraciones}
                 columns={columns}
                 initialState={{
                   pagination: { paginationModel: paginationModels },
@@ -148,7 +151,7 @@ export const Funcion = () => {
           </div>
 
           {/* Alta - Modificaciones */}
-          <FuncionForm
+          <CalibracionForm
             open={modalAbrir}
             onClose={() => (setModalAbrir(false), setEditState(null))}
             editState={editState}

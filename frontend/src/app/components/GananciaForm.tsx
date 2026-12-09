@@ -7,30 +7,32 @@ import {
   TextField,
   useTheme,
 } from "@mui/material";
-import type { Ifrecuencia } from "../models/Itablas";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../redux/store";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { post, put } from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
 import { toast } from "react-toastify";
+import type { Iganancia } from "../models/Itablas";
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  editState: Ifrecuencia | null;
+  editState: Iganancia | null;
 }
 
-export const FrecuenciaForm = ({ open, onClose, editState }: Props) => {
+export const GananciaForm = ({ open, onClose, editState }: Props) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const [inputStr, setInputStr] = useState("1.00"); // <-- texto visual
+
   const theme = useTheme();
   //Leer
   const dispatch = useDispatch<AppDispatch>();
 
   // Hook useForm
   const inicialState = {
-    nombre: "",
-    tipo: 1,
+    valor: 1,
   };
 
   const {
@@ -38,22 +40,22 @@ export const FrecuenciaForm = ({ open, onClose, editState }: Props) => {
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm<Ifrecuencia>({ defaultValues: inicialState });
+  } = useForm<Iganancia>({ defaultValues: inicialState });
 
   // Resetear el formulario con los valores de editState cuando cambia
   useEffect(() => {
     if (editState) {
-      reset(editState); // Resetea los valores del formulario con los de editState
+      reset(editState);
     } else {
       reset(inicialState);
     }
   }, [editState, reset]);
 
   // Guardar (Agregar/Editar)
-  const onSubmit = (data: Ifrecuencia) => {
+  const onSubmit = (data: Iganancia) => {
     if (editState) {
       dispatch(
-        put("frecuencia", actionCreatorMap, data.id ?? 0, data, true, true),
+        put("ganancia", actionCreatorMap, data.id ?? 0, data, true, true),
       )
         .then(() => {
           toast.info("Elemento modificado");
@@ -64,7 +66,7 @@ export const FrecuenciaForm = ({ open, onClose, editState }: Props) => {
           toast.error("Error al modificar el elemento. Posible duplicado"),
         );
     } else {
-      dispatch(post("frecuencia", actionCreatorMap, data, true, true))
+      dispatch(post("ganancia", actionCreatorMap, data, true, true))
         .then(() => {
           toast.success("Elemento agregado");
           reset(inicialState);
@@ -89,42 +91,25 @@ export const FrecuenciaForm = ({ open, onClose, editState }: Props) => {
           m: 1,
         }}
       >
-        {editState ? "Editar Frecuencia" : "Nueva Frecuencia"}
+        {editState ? "Editar Ganancia" : "Nueva Ganancia"}
       </DialogTitle>
 
       <DialogContent>
-        {/* Nombre */}
+        {/* Valor */}
         <Controller
-          name="nombre"
+          name="valor"
           control={control}
-          rules={{ required: "El nombre es obligatorio" }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              autoFocus
-              margin="dense"
-              label="Nombre"
-              fullWidth
-              error={!!errors.nombre}
-              helperText={errors.nombre?.message}
-            />
-          )}
-        />
-        {/* Tipo */}
-        <Controller
-          name="tipo"
-          control={control}
-          rules={{ required: "El tipo es obligatorio" }}
+          rules={{ required: "El valor es obligatorio" }}
           render={({ field }) => (
             <TextField
               {...field}
               autoFocus
               type="number"
               margin="dense"
-              label="Tipo"
+              label="Valor"
               fullWidth
-              error={!!errors.tipo}
-              helperText={errors.tipo?.message}
+              error={!!errors.valor}
+              helperText={errors.valor?.message}
             />
           )}
         />

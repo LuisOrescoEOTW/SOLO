@@ -12,7 +12,7 @@ import {
   TextField,
   useTheme,
 } from "@mui/material";
-import type { Ipin_gpio, Iselector } from "../models/Itablas";
+import type { Ipin_gpio } from "../models/Itablas";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../redux/store";
 import { Controller, useForm } from "react-hook-form";
@@ -31,14 +31,12 @@ export const Pin_GpioForm = ({ open, onClose, editState }: Props) => {
   const theme = useTheme();
   //Leer
   const dispatch = useDispatch<AppDispatch>();
-  const selectores = useSelector(
-    (state: RootState) => state.selector?.selector || [],
-  );
+  const placas = useSelector((state: RootState) => state.placa?.placa || []);
 
   // Hook useForm
   const inicialState = {
-    selector_id: selectores[0]?.id ?? 1,
-    pin_ms: 1,
+    placa_id: placas[0]?.id ?? 1,
+    pin_placa: 1,
     pin_rb: 1,
     gpio_rb: 1,
   };
@@ -61,7 +59,7 @@ export const Pin_GpioForm = ({ open, onClose, editState }: Props) => {
 
   // Guardar (Agregar/Editar)
   const onSubmit = (data: Ipin_gpio) => {
-    delete data.selector;
+    delete data.placa;
     if (editState) {
       dispatch(
         put("pin_gpio", actionCreatorMap, data.id ?? 0, data, true, true),
@@ -104,53 +102,53 @@ export const Pin_GpioForm = ({ open, onClose, editState }: Props) => {
       </DialogTitle>
 
       <DialogContent>
-        {/* Selector */}
+        {/* Placa */}
         <Controller
-          name="selector_id"
+          name="placa_id"
           control={control}
-          rules={{ required: "El selector es obligatorio" }}
+          rules={{ required: "La placa es obligatoria" }}
           render={({ field }) => (
             <FormControl
               fullWidth
               margin="dense"
-              error={!!errors.selector_id}
+              error={!!errors.placa_id}
               sx={{ mt: 2 }}
             >
-              <InputLabel id="label-selector">Selector</InputLabel>
+              <InputLabel id="label-placa">Placa</InputLabel>
               <Select
                 {...field}
-                labelId="label-selector"
-                label="Selector"
+                labelId="label-placa"
+                label="Placa"
                 value={field.value ?? ""}
                 onChange={(e) => field.onChange(Number(e.target.value))}
               >
-                {selectores.map((selector) => (
-                  <MenuItem key={selector.id} value={selector.id}>
-                    {selector.nombre}
+                {placas.map((placa) => (
+                  <MenuItem key={placa.id} value={placa.id}>
+                    {placa.nombre}
                   </MenuItem>
                 ))}
               </Select>
-              {errors.selector_id && (
-                <FormHelperText>{errors.selector_id.message}</FormHelperText>
+              {errors.placa_id && (
+                <FormHelperText>{errors.placa_id.message}</FormHelperText>
               )}
             </FormControl>
           )}
         />
-        {/* Pin MS */}
+        {/* Pin Placa */}
         <Controller
-          name="pin_ms"
+          name="pin_placa"
           control={control}
-          rules={{ required: "El pin MS es obligatorio" }}
+          rules={{ required: "El pin Placa es obligatorio" }}
           render={({ field }) => (
             <TextField
               {...field}
               autoFocus
               type="number"
               margin="dense"
-              label="Pin MS"
+              label="Pin Placa"
               fullWidth
-              error={!!errors.pin_ms}
-              helperText={errors.pin_ms?.message}
+              error={!!errors.pin_placa}
+              helperText={errors.pin_placa?.message}
             />
           )}
         />

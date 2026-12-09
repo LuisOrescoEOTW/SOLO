@@ -13,15 +13,15 @@ import {
   FormHelperText,
 } from "@mui/material";
 import type {
-  Ibias,
   Iconfiguracion,
-  Ifrecuencia,
-  Ifuncion,
+  Iganancia,
+  Iresistencia,
+  Ivoltaje,
 } from "../models/Itablas";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../redux/store";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { post, put } from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
 import { toast } from "react-toastify";
@@ -33,28 +33,31 @@ interface Props {
 }
 
 export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
-  const [isFocused, setIsFocused] = useState(false);
-  const [inputStr, setInputStr] = useState("1.0000");
   const theme = useTheme();
   const dispatch = useDispatch<AppDispatch>();
-  const frecuencias = useSelector(
-    (state: RootState) => state.frecuencia?.frecuencia || [],
+  const voltajes = useSelector(
+    (state: RootState) => state.voltaje?.voltaje || [],
   );
-  const biases = useSelector((state: RootState) => state.bias?.bias || []);
-  const funciones = useSelector(
-    (state: RootState) => state.funcion?.funcion || [],
+  const ganancias = useSelector(
+    (state: RootState) => state.ganancia?.ganancia || [],
+  );
+  const resistencias = useSelector(
+    (state: RootState) => state.resistencia?.resistencia || [],
   );
   const user = useSelector((state: RootState) => state.auth.user);
 
   const inicialState = {
-    frecuencia_id: frecuencias[0]?.id ?? 1,
-    bias_id: biases[0]?.id ?? 1,
-    funcion_id: funciones[0]?.id ?? 1,
+    voltaje_id: voltajes[0]?.id ?? 1,
+    ganancia_id: ganancias[0]?.id ?? 1,
+    resistencia_id: resistencias[0]?.id ?? 1,
     usuario_id: user?.id ?? 1,
+    nombre: "",
+    ciclos: 1,
+    reloj: 1,
+    repeticion: 1,
     frecuencia_inicial: 1,
-    frecuencia_cantidad: 1,
-    frecuencia_final: 1,
-    voltaje: 1,
+    frecuencia_incremento: 1,
+    frecuencia_puntos: 1,
   };
 
   const {
@@ -73,10 +76,10 @@ export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
   }, [editState, reset]);
 
   const onSubmit = (data: Iconfiguracion) => {
-    delete (data as any).frecuencia;
-    delete (data as any).bias;
-    delete (data as any).funcion;
-    delete (data as any).usuario;
+    delete data.voltaje;
+    delete data.ganancia;
+    delete data.resistencia;
+    delete data.usuario;
     if (editState) {
       dispatch(
         put("configuracion", actionCreatorMap, data.id ?? 0, data, true, true),
@@ -121,6 +124,7 @@ export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
       <DialogContent
         sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 2, mt: 1 }}
       >
+        {/* Nombre */}
         <Controller
           name="nombre"
           control={control}
@@ -138,97 +142,148 @@ export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
           )}
         />
 
-        {/* Frecuencia */}
+        {/* Voltaje */}
         <Controller
-          name="frecuencia_id"
+          name="voltaje_id"
           control={control}
-          rules={{ required: "La frecuencia es obligatoria" }}
+          rules={{ required: "El voltaje es obligatorio" }}
+          render={({ field }) => (
+            <FormControl fullWidth margin="dense" error={!!errors.voltaje_id}>
+              <InputLabel id="label-voltaje">Voltaje</InputLabel>
+              <Select
+                {...field}
+                labelId="label-voltaje"
+                label="Voltaje"
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(Number(e.target.value))}
+              >
+                {voltajes.map((voltaje: Ivoltaje) => (
+                  <MenuItem key={voltaje.id} value={voltaje.id}>
+                    {voltaje.valor}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.voltaje_id && (
+                <FormHelperText>
+                  {errors.voltaje_id.message as string}
+                </FormHelperText>
+              )}
+            </FormControl>
+          )}
+        />
+
+        {/* Ganancia */}
+        <Controller
+          name="ganancia_id"
+          control={control}
+          rules={{ required: "Ganancia es obligatoria" }}
+          render={({ field }) => (
+            <FormControl fullWidth margin="dense" error={!!errors.ganancia_id}>
+              <InputLabel id="label-ganancia">Ganancia</InputLabel>
+              <Select
+                {...field}
+                labelId="label-ganancia"
+                label="Ganancia"
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(Number(e.target.value))}
+              >
+                {ganancias.map((g: Iganancia) => (
+                  <MenuItem key={g.id} value={g.id}>
+                    {g.valor}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.ganancia_id && (
+                <FormHelperText>
+                  {errors.ganancia_id.message as string}
+                </FormHelperText>
+              )}
+            </FormControl>
+          )}
+        />
+
+        {/* Resistencia */}
+        <Controller
+          name="resistencia_id"
+          control={control}
+          rules={{ required: "La resistencia es obligatoria" }}
           render={({ field }) => (
             <FormControl
               fullWidth
               margin="dense"
-              error={!!errors.frecuencia_id}
+              error={!!errors.resistencia_id}
             >
-              <InputLabel id="label-frecuencia">Frecuencia</InputLabel>
+              <InputLabel id="label-resistencia">Resistencia</InputLabel>
               <Select
                 {...field}
-                labelId="label-frecuencia"
-                label="Frecuencia"
+                labelId="label-resistencia"
+                label="Resistencia"
                 value={field.value ?? ""}
                 onChange={(e) => field.onChange(Number(e.target.value))}
               >
-                {frecuencias.map((frecuencia: Ifrecuencia) => (
-                  <MenuItem key={frecuencia.id} value={frecuencia.id}>
-                    {frecuencia.nombre}
+                {resistencias.map((r: Iresistencia) => (
+                  <MenuItem key={r.id} value={r.id}>
+                    {r.tipo} : {r.nombre} : {r.valor} Ohm
                   </MenuItem>
                 ))}
               </Select>
-              {errors.frecuencia_id && (
+              {errors.resistencia_id && (
                 <FormHelperText>
-                  {errors.frecuencia_id.message as string}
+                  {errors.resistencia_id.message as string}
                 </FormHelperText>
               )}
             </FormControl>
           )}
         />
-
-        {/* Bias */}
+        {/* Ciclos */}
         <Controller
-          name="bias_id"
+          name="ciclos"
           control={control}
-          rules={{ required: "El bias es obligatorio" }}
+          rules={{ required: "El ciclo es obligatorio" }}
           render={({ field }) => (
-            <FormControl fullWidth margin="dense" error={!!errors.bias_id}>
-              <InputLabel id="label-bias">Bias</InputLabel>
-              <Select
-                {...field}
-                labelId="label-bias"
-                label="Bias"
-                value={field.value ?? ""}
-                onChange={(e) => field.onChange(Number(e.target.value))}
-              >
-                {biases.map((bias: Ibias) => (
-                  <MenuItem key={bias.id} value={bias.id}>
-                    {bias.valor}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.bias_id && (
-                <FormHelperText>
-                  {errors.bias_id.message as string}
-                </FormHelperText>
-              )}
-            </FormControl>
+            <TextField
+              {...field}
+              type="number"
+              margin="dense"
+              label="Ciclo"
+              fullWidth
+              error={!!errors.ciclos}
+              helperText={errors.ciclos?.message}
+            />
           )}
         />
-
-        {/* Funcion */}
+        {/* Reloj */}
         <Controller
-          name="funcion_id"
+          name="reloj"
           control={control}
-          rules={{ required: "La función es obligatoria" }}
+          rules={{ required: "El reloj es obligatorio" }}
           render={({ field }) => (
-            <FormControl fullWidth margin="dense" error={!!errors.funcion_id}>
-              <InputLabel id="label-funcion">Función</InputLabel>
-              <Select
-                {...field}
-                labelId="label-funcion"
-                label="Función"
-                value={field.value ?? ""}
-                onChange={(e) => field.onChange(Number(e.target.value))}
-              >
-                {funciones.map((funcion: Ifuncion) => (
-                  <MenuItem key={funcion.id} value={funcion.id}>
-                    {funcion.nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.funcion_id && (
-                <FormHelperText>
-                  {errors.funcion_id.message as string}
-                </FormHelperText>
-              )}
-            </FormControl>
+            <TextField
+              {...field}
+              type="number"
+              margin="dense"
+              label="Reloj"
+              fullWidth
+              error={!!errors.reloj}
+              helperText={errors.reloj?.message}
+            />
+          )}
+        />
+        {/* Repetición */}
+        <Controller
+          name="repeticion"
+          control={control}
+          rules={{ required: "La repetición es obligatoria" }}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              type="number"
+              margin="dense"
+              label="Repetición"
+              fullWidth
+              error={!!errors.repeticion}
+              helperText={errors.repeticion?.message}
+            />
           )}
         />
 
@@ -249,87 +304,37 @@ export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
             />
           )}
         />
-        {/* Frecuencia cantidad */}
+        {/* Frecuencia incremento */}
         <Controller
-          name="frecuencia_cantidad"
+          name="frecuencia_incremento"
           control={control}
-          rules={{ required: "La frecuencia cantidad es obligatoria" }}
+          rules={{ required: "El incremento es obligatorio" }}
           render={({ field }) => (
             <TextField
               {...field}
               type="number"
               margin="dense"
-              label="Frecuencia cantidad"
+              label="Incremento"
               fullWidth
-              error={!!errors.frecuencia_cantidad}
-              helperText={errors.frecuencia_cantidad?.message}
+              error={!!errors.frecuencia_incremento}
+              helperText={errors.frecuencia_incremento?.message}
             />
           )}
         />
-        {/* Frecuencia final */}
+        {/* Frecuencia puntos */}
         <Controller
-          name="frecuencia_final"
+          name="frecuencia_puntos"
           control={control}
-          rules={{ required: "La frecuencia final es obligatoria" }}
+          rules={{ required: "La frecuencia puntos es obligatoria" }}
           render={({ field }) => (
             <TextField
               {...field}
               type="number"
               margin="dense"
-              label="Frecuencia final"
+              label="Frecuencia puntos"
               fullWidth
-              error={!!errors.frecuencia_final}
-              helperText={errors.frecuencia_final?.message}
-            />
-          )}
-        />
-        {/* Voltaje */}
-        <Controller
-          name="voltaje"
-          control={control}
-          rules={{
-            required: "El voltaje es obligatorio",
-            min: { value: 0, message: "No se permiten negativos" },
-            max: {
-              value: 999999.9999,
-              message: "Máximo 999999.9999 para numeric(10,4)",
-            },
-          }}
-          render={({ field }) => (
-            <TextField
-              label="Voltaje"
-              margin="dense"
-              fullWidth
-              placeholder="3.5000"
-              error={!!errors.voltaje}
-              helperText={errors.voltaje?.message as string}
-              value={isFocused ? inputStr : Number(field.value ?? 0).toFixed(4)}
-              onFocus={() => {
-                setIsFocused(true);
-                setInputStr(String(field.value ?? ""));
-              }}
-              onBlur={() => {
-                setIsFocused(false);
-                const num = parseFloat(inputStr.replace(",", "."));
-                if (!isNaN(num)) {
-                  const fixed = Number(num.toFixed(4));
-                  field.onChange(fixed);
-                  setInputStr(fixed.toFixed(4));
-                }
-                field.onBlur();
-              }}
-              onChange={(e) => {
-                let raw = e.target.value.replace(",", ".");
-                if (raw === "" || raw === "." || /^\d*\.?\d{0,4}$/.test(raw)) {
-                  setInputStr(e.target.value);
-                  if (raw !== "" && raw !== ".") {
-                    const num = parseFloat(raw);
-                    if (!isNaN(num) && num >= 0 && num <= 999999.9999) {
-                      field.onChange(num);
-                    }
-                  }
-                }
-              }}
+              error={!!errors.frecuencia_puntos}
+              helperText={errors.frecuencia_puntos?.message}
             />
           )}
         />

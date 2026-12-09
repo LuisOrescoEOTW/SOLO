@@ -39,11 +39,8 @@ export const CanalForm = ({ open, onClose, editState }: Props) => {
   const inicialState = {
     metodo_id: metodos[0]?.id ?? 1,
     nombre: "",
-    inyeccion1: 1,
-    inyeccion2: 1,
-    medicion1: 1,
-    medicion2: 1,
-    habilitado: true,
+    inyeccion: 1,
+    medicion: 1,
   };
 
   const {
@@ -154,92 +151,39 @@ export const CanalForm = ({ open, onClose, editState }: Props) => {
             />
           )}
         />
-        {/* Inyeccion1 */}
+        {/* Inyeccion */}
         <Controller
-          name="inyeccion1"
+          name="inyeccion"
           control={control}
-          rules={{ required: "La inyección 1 es obligatoria" }}
+          rules={{ required: "La inyección es obligatoria" }}
           render={({ field }) => (
             <TextField
               {...field}
               autoFocus
               type="number"
               margin="dense"
-              label="Inyección 1"
+              label="Inyección"
               fullWidth
-              error={!!errors.inyeccion1}
-              helperText={errors.inyeccion1?.message}
+              error={!!errors.inyeccion}
+              helperText={errors.inyeccion?.message}
             />
           )}
         />
-        {/* Inyeccion2 */}
+        {/* Medicion */}
         <Controller
-          name="inyeccion2"
+          name="medicion"
           control={control}
-          rules={{ required: "La inyección 2 es obligatoria" }}
+          rules={{ required: "La medición es obligatoria" }}
           render={({ field }) => (
             <TextField
               {...field}
               autoFocus
               type="number"
               margin="dense"
-              label="Inyección 2"
+              label="Medición"
               fullWidth
-              error={!!errors.inyeccion2}
-              helperText={errors.inyeccion2?.message}
-            />
-          )}
-        />
-        {/* Medicion1 */}
-        <Controller
-          name="medicion1"
-          control={control}
-          rules={{ required: "La medición 1 es obligatoria" }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              autoFocus
-              type="number"
-              margin="dense"
-              label="Medición 1"
-              fullWidth
-              error={!!errors.medicion1}
-              helperText={errors.medicion1?.message}
-            />
-          )}
-        />
-        {/* Medicion2 */}
-        <Controller
-          name="medicion2"
-          control={control}
-          rules={{ required: "La medición 2 es obligatoria" }}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              autoFocus
-              type="number"
-              margin="dense"
-              label="Medición 2"
-              fullWidth
-              error={!!errors.medicion2}
-              helperText={errors.medicion2?.message}
-            />
-          )}
-        />
-        {/* Habilitado */}
-        <Controller
-          name="habilitado"
-          control={control}
-          // rules={{ required: "Habilitado es obligatorio" }}
-          render={({ field }) => (
-            <FormControlLabel
-              label="Habilitado"
-              control={
-                <Switch
-                  checked={field.value ?? false}
-                  onChange={(e) => field.onChange(e.target.checked)}
-                />
-              }
+              error={!!errors.medicion}
+              helperText={errors.medicion?.message}
             />
           )}
         />

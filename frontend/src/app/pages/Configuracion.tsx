@@ -25,25 +25,27 @@ export const Configuracion = () => {
   const columns: GridColDef[] = [
     { field: "nombre", headerName: "Nombre", flex: 1 },
     {
-      field: "frecuencia.nombre",
-      headerName: "Frecuencia",
+      field: "voltaje.valor",
+      headerName: "Voltaje",
       flex: 1,
       renderCell: (params) => (
-        <>{params.row?.frecuencia?.nombre ?? "Sin frecuencia"}</>
+        <>{params.row?.voltaje?.valor ?? "Sin voltaje"}</>
       ),
     },
     {
-      field: "bias.valor",
-      headerName: "Bias",
-      flex: 0.6,
-      renderCell: (params) => <>{params.row?.bias?.valor ?? "Sin bias"}</>,
+      field: "ganancia.valor",
+      headerName: "Ganancia",
+      flex: 1,
+      renderCell: (params) => (
+        <>{params.row?.ganancia?.valor ?? "Sin ganancia"}</>
+      ),
     },
     {
-      field: "funcion.nombre",
-      headerName: "Función",
-      flex: 0.8,
+      field: "resistencia.nombre",
+      headerName: "Resistencia",
+      flex: 1,
       renderCell: (params) => (
-        <>{params.row?.funcion?.nombre ?? "Sin función"}</>
+        <>{params.row?.resistencia?.nombre ?? "Sin resistencia"}</>
       ),
     },
     {
@@ -54,18 +56,20 @@ export const Configuracion = () => {
         <>{params.row?.usuario?.nombre ?? "Sin usuario"}</>
       ),
     },
-    { field: "frecuencia_inicial", headerName: "Frecuencia Inicial", flex: 1 },
+    { field: "ciclos", headerName: "Ciclos", flex: 1 },
+    { field: "reloj", headerName: "Reloj", flex: 1 },
+    { field: "repeticion", headerName: "Repetición", flex: 1 },
+    { field: "frecuencia_inicial", headerName: "Inicial", flex: 1 },
     {
-      field: "frecuencia_cantidad",
-      headerName: "Frecuencia Cantidad",
+      field: "frecuencia_incremento",
+      headerName: "Incremento",
       flex: 1,
     },
-    { field: "frecuencia_final", headerName: "Frecuencia Final", flex: 1 },
-    { field: "voltaje", headerName: "Voltaje", flex: 0.6 },
+    { field: "frecuencia_puntos", headerName: "Puntos", flex: 1 },
     {
       field: "acciones",
       headerName: "Acciones",
-      flex: 0.7,
+      flex: 0.8,
       sortable: false,
       filterable: false,
       renderCell: (params) => (
@@ -133,7 +137,7 @@ export const Configuracion = () => {
       <Leer
         tabla="configuracion"
         conRelaciones={true}
-        otrasTablas={["frecuencia", "bias", "funcion", "usuario"]}
+        otrasTablas={["voltaje", "ganancia", "resistencia", "usuario"]}
       />
       {configuraciones && (
         <>
