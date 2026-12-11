@@ -88,3 +88,9 @@ export interface Imedicion {
   fecha_modificacion?: Date | null;
   borrado?: boolean | false;
 }
+
+export interface Iguanaco_calibrar {
+  configuracion_id: number;
+  canal_id?: number | null;
+  calibracion_id: number;
+}

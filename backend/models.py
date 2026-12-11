@@ -130,6 +130,7 @@ class Configuracion(Base):
    voltaje_id = Column(Integer, ForeignKey("public.voltaje.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
    ganancia_id = Column(Integer, ForeignKey("public.ganancia.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
    resistencia_id = Column(Integer, ForeignKey("public.resistencia.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
+   calibracion_id = Column(Integer, ForeignKey("public.calibracion.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
    usuario_id = Column(Integer, ForeignKey("public.usuario.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
    nombre = Column(String, unique=True, nullable=False)
    ciclos = Column(Integer, nullable=False)
@@ -143,6 +144,7 @@ class Configuracion(Base):
    voltaje = relationship("Voltaje")  # relación
    ganancia = relationship("Ganancia")  # relación
    resistencia = relationship("Resistencia")  # relación
+   calibracion = relationship("Calibracion")  # relación
    usuario = relationship("Usuario")  # relación
 
 class Medicion(Base):
@@ -152,7 +154,6 @@ class Medicion(Base):
    id = Column(BigInteger, primary_key=True, index=True)
    configuracion_id = Column(Integer, ForeignKey("public.configuracion.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
    canal_id = Column(Integer, ForeignKey("public.canal.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
-   calibracion_id = Column(Integer, ForeignKey("public.calibracion.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
    usuario_id = Column(Integer, ForeignKey("public.usuario.id", ondelete="RESTRICT"), nullable=False)  # clave foránea
    valor = Column(Float, nullable=False)
    complemento = Column(Float, nullable=False)
@@ -163,6 +164,5 @@ class Medicion(Base):
 
    configuracion = relationship("Configuracion")  # relación
    canal = relationship("Canal")  # relación
-   calibracion = relationship("Calibracion")  # relación
    usuario = relationship("Usuario")  # relación
 

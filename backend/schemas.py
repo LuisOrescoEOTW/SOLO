@@ -116,6 +116,7 @@ class Configuracion(BaseModel):
    voltaje_id: int  # clave foránea
    ganancia_id: int  # clave foránea
    resistencia_id: int  # clave foránea
+   calibracion_id: int  # clave foránea
    usuario_id: int  # clave foránea
    nombre: str
    ciclos: int
@@ -128,6 +129,7 @@ class Configuracion(BaseModel):
    voltaje: Optional[Voltaje] = None  # relación
    ganancia: Optional[Ganancia] = None  # relación
    resistencia: Optional[Resistencia] = None  # relación
+   calibracion: Optional[Calibracion] = None  # relación
    usuario: Optional[UsuarioResponse] = None # no Usuario
 
 class Medicion(BaseModel):
@@ -135,7 +137,6 @@ class Medicion(BaseModel):
    id: Optional[int] = None
    configuracion_id: int  # clave foránea
    canal_id: int  # clave foránea
-   calibracion_id: int  # clave foránea
    usuario_id: int  # clave foránea
    valor: float
    complemento: float
@@ -146,7 +147,6 @@ class Medicion(BaseModel):
 
    configuracion: Optional[Configuracion] = None  # relación
    canal: Optional[Canal] = None  # relación
-   calibracion: Optional[Calibracion] = None  # relación
    usuario: Optional[UsuarioResponse] = None  # relación
 
 # === Modelo para el Envío de Correo ===
@@ -157,11 +157,40 @@ class Aviso(BaseModel):
    nombre: str
    mensaje: str
 
-# === Guanaco ===
-class GuanacoCalibrar(BaseModel):
+
+# === Guanaco - 3 endpoints ===
+class GuanacoPunto(BaseModel):
+    par: str  # Ej: "O-00-08"
+    frecuencia_hz: int
+    resistencia_ohm: float  # -> Medicion.valor
+    reactancia_ohm: float  # -> Medicion.complemento
+
+class GuanacoPreparar(BaseModel):
+    # Endpoint 1: aplica + calibra
     configuracion_id: int
-    calibracion_id: int
-class GuanacoMedir(BaseModel):
-    configuracion_id: int
+    simulado: bool = False
+
+class GuanacoMedirMetodo(BaseModel):
+    # Endpoint 2: mide todo el metodo
+    # No lleva configuracion_id porque ya quedo preparada en el paso 1
+    metodo_id: int  # 1=Opuesto, 2=Contiguo, 3=Todos con todos
+    simulado: bool = False
+
+class GuanacoResultadoCanal(BaseModel):
     canal_id: int
-    calibracion_id: int
+    canal: str
+    puntos: int
+    resultados: list[GuanacoPunto]
+
+class GuanacoGuardarPunto(BaseModel):
+    frecuencia_hz: int
+    resistencia_ohm: float
+    reactancia_ohm: float
+
+class GuanacoGuardarCanal(BaseModel):
+    canal_id: int
+    resultados: list[GuanacoGuardarPunto]
+
+class GuanacoGuardarMetodo(BaseModel):
+    configuracion_id: int
+    canales: list[GuanacoGuardarCanal]

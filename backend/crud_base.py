@@ -9,8 +9,8 @@ RELACIONES_POR_TABLA = {
     "pin_gpio": ["placa"],
     "usuario": ["perfil"],
     "canal": ["metodo"],
-    "medicion": ["configuracion", "canal", "calibracion", "usuario"],
-    "configuracion": ["voltaje", "ganancia", "resistencia", "usuario"],
+    "medicion": ["configuracion", "canal", "usuario"],
+    "configuracion": ["voltaje", "ganancia", "resistencia", "calibracion", "usuario"],
 }
 
 PK_COMPUESTA = {
