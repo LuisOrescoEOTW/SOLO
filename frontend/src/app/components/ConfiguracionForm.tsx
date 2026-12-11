@@ -13,6 +13,7 @@ import {
   FormHelperText,
 } from "@mui/material";
 import type {
+  Icalibracion,
   Iconfiguracion,
   Iganancia,
   Iresistencia,
@@ -44,12 +45,16 @@ export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
   const resistencias = useSelector(
     (state: RootState) => state.resistencia?.resistencia || [],
   );
+  const calibraciones = useSelector(
+    (state: RootState) => state.calibracion?.calibracion || [],
+  );
   const user = useSelector((state: RootState) => state.auth.user);
 
   const inicialState = {
     voltaje_id: voltajes[0]?.id ?? 1,
     ganancia_id: ganancias[0]?.id ?? 1,
     resistencia_id: resistencias[0]?.id ?? 1,
+    calibracion_id: calibraciones[0]?.id ?? 1,
     usuario_id: user?.id ?? 1,
     nombre: "",
     ciclos: 1,
@@ -79,10 +84,18 @@ export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
     delete data.voltaje;
     delete data.ganancia;
     delete data.resistencia;
+    delete data.calibracion;
     delete data.usuario;
     if (editState) {
       dispatch(
-        put("configuracion", actionCreatorMap, data.id ?? 0, data, true, true),
+        put(
+          "configuracion",
+          actionCreatorMap,
+          data.id ?? 0,
+          { ...data, usuario_id: user?.id ?? 1 },
+          true,
+          true,
+        ),
       )
         .then(() => {
           toast.info("Elemento modificado");
@@ -230,6 +243,39 @@ export const ConfiguracionForm = ({ open, onClose, editState }: Props) => {
               {errors.resistencia_id && (
                 <FormHelperText>
                   {errors.resistencia_id.message as string}
+                </FormHelperText>
+              )}
+            </FormControl>
+          )}
+        />
+        {/* Calibración */}
+        <Controller
+          name="calibracion_id"
+          control={control}
+          rules={{ required: "La calibración es obligatoria" }}
+          render={({ field }) => (
+            <FormControl
+              fullWidth
+              margin="dense"
+              error={!!errors.calibracion_id}
+            >
+              <InputLabel id="label-calibracion">Calibración</InputLabel>
+              <Select
+                {...field}
+                labelId="label-calibracion"
+                label="Calibración"
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(Number(e.target.value))}
+              >
+                {calibraciones.map((c: Icalibracion) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.tipo} : {c.nombre} : {c.valor}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.calibracion_id && (
+                <FormHelperText>
+                  {errors.calibracion_id.message as string}
                 </FormHelperText>
               )}
             </FormControl>

@@ -35,16 +35,8 @@ export const Medicion = () => {
       flex: 0.6,
       renderCell: (params) => <>{params.row?.canal?.nombre ?? "Sin canal"}</>,
     },
-    {
-      field: "calibracion.nombre",
-      headerName: "Calibración",
-      flex: 1,
-      renderCell: (params) => (
-        <>{params.row?.calibracion?.nombre ?? "Sin calibración"}</>
-      ),
-    },
-    { field: "valor", headerName: "Valor", flex: 1 },
-    { field: "complemento", headerName: "Complemento", flex: 1 },
+    { field: "valor", headerName: "Resistencia", flex: 1 },
+    { field: "complemento", headerName: "Reactancia", flex: 1 },
     { field: "frecuencia", headerName: "Frecuencia", flex: 1 },
     {
       field: "fecha_creacion",
@@ -151,7 +143,7 @@ export const Medicion = () => {
       <Leer
         tabla="medicion"
         conRelaciones={true}
-        otrasTablas={["configuracion", "canal", "calibracion"]}
+        otrasTablas={["configuracion", "canal"]}
       />
       {mediciones && (
         <>

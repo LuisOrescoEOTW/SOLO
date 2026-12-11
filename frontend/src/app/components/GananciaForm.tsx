@@ -10,7 +10,7 @@ import {
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../redux/store";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { post, put } from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
 import { toast } from "react-toastify";
@@ -23,9 +23,6 @@ interface Props {
 }
 
 export const GananciaForm = ({ open, onClose, editState }: Props) => {
-  const [isFocused, setIsFocused] = useState(false);
-  const [inputStr, setInputStr] = useState("1.00"); // <-- texto visual
-
   const theme = useTheme();
   //Leer
   const dispatch = useDispatch<AppDispatch>();

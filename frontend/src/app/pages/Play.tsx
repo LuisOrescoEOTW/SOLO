@@ -37,30 +37,9 @@ export const Play = () => {
   useCargaInicial(["metodo", { tabla: "configuracion", conRelaciones: true }]);
 
   const metodos = useSelector((state: RootState) => state.metodo.metodo);
-  const canales = useSelector((state: RootState) => state.canal.canal);
   const configuraciones = useSelector(
     (state: RootState) => state.configuracion.configuracion,
   );
-
-  // Filtro Canales por Método
-  const [filtroCanales, setFiltroCanales] = useState<any>(null);
-  useEffect(() => {
-    if (metodos.length > 0 && !filtroCanales) {
-      setFiltroCanales(metodos[0]);
-    }
-    if (filtroCanales?.id) {
-      dispatch(vaciar("canal", actionCreatorMap) as any);
-      dispatch(vaciar("medicion", actionCreatorMap) as any);
-      dispatch(
-        getByCampoValor(
-          "canal",
-          actionCreatorMap,
-          "metodo_id",
-          filtroCanales.id,
-        ) as any,
-      );
-    }
-  }, [metodos, filtroCanales]);
 
   const [configuracionSeleccionada, setConfiguracionSeleccionada] =
     useState<any>(null);
@@ -72,16 +51,12 @@ export const Play = () => {
 
   const columns: GridColDef[] = [
     { field: "id", headerName: "Id", flex: 1 },
-    { field: "valor", headerName: "Valor", flex: 1 },
-    { field: "complemento", headerName: "Complemento", flex: 1 },
-    { field: "estado", headerName: "Estado", flex: 1 },
-    { field: "rango", headerName: "Rango", flex: 1 },
-    { field: "frecuencia", headerName: "Frecuencia", flex: 1 },
     { field: "canal", headerName: "Canal", flex: 1 },
-    { field: "inyeccion1", headerName: "I1", flex: 1 },
-    { field: "inyeccion2", headerName: "I2", flex: 1 },
-    { field: "medicion1", headerName: "M1", flex: 1 },
-    { field: "medicion2", headerName: "M2", flex: 1 },
+    { field: "valor", headerName: "Resistencia", flex: 1 },
+    { field: "complemento", headerName: "Reactancia", flex: 1 },
+    { field: "frecuencia", headerName: "Frecuencia", flex: 1 },
+    { field: "inyeccion", headerName: "I", flex: 1 },
+    { field: "medicion", headerName: "M", flex: 1 },
   ];
   const paginationModels = { page: 0, pageSize: 5 };
 

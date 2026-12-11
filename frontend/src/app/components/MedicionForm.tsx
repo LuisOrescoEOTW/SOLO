@@ -40,15 +40,13 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
     (state: RootState) => state.configuracion?.configuracion || [],
   );
   const canales = useSelector((state: RootState) => state.canal?.canal || []);
-  const calibraciones = useSelector(
-    (state: RootState) => state.calibracion?.calibracion || [],
-  );
+  const user = useSelector((state: RootState) => state.auth.user);
 
   // Hook useForm
   const inicialState = {
     configuracion_id: configuraciones[0]?.id ?? 1,
     canal_id: canales[0]?.id ?? 1,
-    calibracion_id: calibraciones[0]?.id ?? 1,
+    usuario_id: user?.id ?? 1,
     valor: 1,
     complemento: 1,
     frecuencia: 1,
@@ -76,7 +74,14 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
     delete data.canal;
     if (editState) {
       dispatch(
-        put("medicion", actionCreatorMap, data.id ?? 0, data, true, true),
+        put(
+          "medicion",
+          actionCreatorMap,
+          data.id ?? 0,
+          { ...data, usuario_id: user?.id ?? 1 },
+          true,
+          true,
+        ),
       )
         .then(() => {
           toast.info("Elemento modificado");
@@ -178,51 +183,18 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
             </FormControl>
           )}
         />
-        {/* Calibración */}
-        <Controller
-          name="calibracion_id"
-          control={control}
-          rules={{ required: "La calibración es obligatoria" }}
-          render={({ field }) => (
-            <FormControl
-              fullWidth
-              margin="dense"
-              error={!!errors.calibracion_id}
-            >
-              <InputLabel id="label-calibracion">Calibración</InputLabel>
-              <Select
-                {...field}
-                labelId="label-calibracion"
-                label="Calibración"
-                value={field.value ?? ""}
-                onChange={(e) => field.onChange(Number(e.target.value))}
-              >
-                {calibraciones.map((c: Icalibracion) => (
-                  <MenuItem key={c.id} value={c.id}>
-                    {c.tipo} : {c.nombre} : {c.valor}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.canal_id && (
-                <FormHelperText>
-                  {errors.canal_id.message as string}
-                </FormHelperText>
-              )}
-            </FormControl>
-          )}
-        />
         {/* Valor */}
         <Controller
           name="valor"
           control={control}
-          rules={{ required: "El valor es obligatorio" }}
+          rules={{ required: "La resistencia es obligatoria" }}
           render={({ field }) => (
             <TextField
               {...field}
               autoFocus
               type="number"
               margin="dense"
-              label="Valor"
+              label="Resistencia"
               fullWidth
               error={!!errors.valor}
               helperText={errors.valor?.message}
@@ -234,14 +206,14 @@ export const MedicionForm = ({ open, onClose, editState }: Props) => {
         <Controller
           name="complemento"
           control={control}
-          rules={{ required: "El complemento es obligatorio" }}
+          rules={{ required: "La reactancia es obligatoria" }}
           render={({ field }) => (
             <TextField
               {...field}
               autoFocus
               type="number"
               margin="dense"
-              label="Complemento"
+              label="Reactancia"
               fullWidth
               error={!!errors.complemento}
               helperText={errors.complemento?.message}

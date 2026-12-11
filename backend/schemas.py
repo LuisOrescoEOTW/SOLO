@@ -158,39 +158,10 @@ class Aviso(BaseModel):
    mensaje: str
 
 
-# === Guanaco - 3 endpoints ===
-class GuanacoPunto(BaseModel):
-    par: str  # Ej: "O-00-08"
-    frecuencia_hz: int
-    resistencia_ohm: float  # -> Medicion.valor
-    reactancia_ohm: float  # -> Medicion.complemento
-
+# === Guanaco  ===
 class GuanacoPreparar(BaseModel):
-    # Endpoint 1: aplica + calibra
     configuracion_id: int
     simulado: bool = False
-
 class GuanacoMedirMetodo(BaseModel):
-    # Endpoint 2: mide todo el metodo
-    # No lleva configuracion_id porque ya quedo preparada en el paso 1
-    metodo_id: int  # 1=Opuesto, 2=Contiguo, 3=Todos con todos
+    metodo_id: int
     simulado: bool = False
-
-class GuanacoResultadoCanal(BaseModel):
-    canal_id: int
-    canal: str
-    puntos: int
-    resultados: list[GuanacoPunto]
-
-class GuanacoGuardarPunto(BaseModel):
-    frecuencia_hz: int
-    resistencia_ohm: float
-    reactancia_ohm: float
-
-class GuanacoGuardarCanal(BaseModel):
-    canal_id: int
-    resultados: list[GuanacoGuardarPunto]
-
-class GuanacoGuardarMetodo(BaseModel):
-    configuracion_id: int
-    canales: list[GuanacoGuardarCanal]

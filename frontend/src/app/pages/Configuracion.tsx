@@ -49,6 +49,22 @@ export const Configuracion = () => {
       ),
     },
     {
+      field: "calibracion",
+      headerName: "Calibración",
+      flex: 1,
+      renderCell: (params) => (
+        <>
+          {params.row?.calibracion
+            ? params.row.calibracion.tipo +
+              " - " +
+              params.row.calibracion.nombre +
+              " - " +
+              params.row.calibracion.valor
+            : "Sin calibración"}
+        </>
+      ),
+    },
+    {
       field: "usuario.nombre",
       headerName: "Usuario",
       flex: 1,
@@ -137,7 +153,13 @@ export const Configuracion = () => {
       <Leer
         tabla="configuracion"
         conRelaciones={true}
-        otrasTablas={["voltaje", "ganancia", "resistencia", "usuario"]}
+        otrasTablas={[
+          "voltaje",
+          "ganancia",
+          "resistencia",
+          "calibracion",
+          "usuario",
+        ]}
       />
       {configuraciones && (
         <>

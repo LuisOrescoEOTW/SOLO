@@ -44,6 +44,8 @@ export interface Iconfiguracion {
   ganancia?: Iganancia | null;
   resistencia_id: number;
   resistencia?: Iresistencia | null;
+  calibracion_id: number;
+  calibracion?: Icalibracion | null;
   usuario_id: number;
   usuario?: Iusuario | null;
   nombre: string;
@@ -77,8 +79,6 @@ export interface Imedicion {
   configuracion?: Iconfiguracion | null;
   canal_id: number;
   canal?: Icanal | null;
-  calibracion_id: number;
-  calibracion?: Icalibracion | null;
   usuario_id: number;
   usuario?: Iusuario | null;
   valor: number;
@@ -89,8 +89,11 @@ export interface Imedicion {
   borrado?: boolean | false;
 }
 
-export interface Iguanaco_calibrar {
+export interface IguanacoPreparar {
   configuracion_id: number;
-  canal_id?: number | null;
-  calibracion_id: number;
+  simulado?: boolean | false;
+}
+export interface IguanacoMedirMetodo {
+  metodo_id: number;
+  simulado?: boolean | false;
 }

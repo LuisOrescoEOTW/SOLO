@@ -1,5 +1,8 @@
 import { Api } from "../../api/api";
-import type { Iguanaco_calibrar } from "../../app/models/Itablas";
+import type {
+  IguanacoMedirMetodo,
+  IguanacoPreparar,
+} from "../../app/models/Itablas";
 import type { AppDispatch } from "../store";
 
 //Get All
@@ -281,50 +284,26 @@ export const vaciar = (tabla: any, actionCreatorMap: any) => {
 };
 
 // -------------- Guanaco --------------
-// INFO
-export const getGuanacoInfo = () => {
+// PREPARAR
+export const postGuanacoPreparar = (data: IguanacoPreparar) => {
   return async () => {
     try {
-      const response = await Api.get(`/guanaco/info/`);
+      const response = await Api.post(`/guanaco/preparar/`, data);
       return response.data;
     } catch (error) {
-      console.error("Error en getGuanacoInfo:", error);
-    }
-  };
-};
-
-// APLICAR
-export const postGuanacoAplicar = (configuracion_id: number) => {
-  return async () => {
-    try {
-      const response = await Api.post(`/guanaco/aplicar/${configuracion_id}/`);
-      return response.data;
-    } catch (error) {
-      console.error("Error en getAll:", error);
-    }
-  };
-};
-
-// CALIBRAR
-export const postGuanacoCalibrar = (data: Iguanaco_calibrar) => {
-  return async () => {
-    try {
-      const response = await Api.post(`/guanaco/calibrar/`, data);
-      return response.data;
-    } catch (error) {
-      console.error("Error en getAll:", error);
+      console.error("Error en Post Guanaco Preparar:", error);
     }
   };
 };
 
 // MEDIR
-export const postGuanacoMedir = (data: Iguanaco_calibrar) => {
+export const postGuanacoMedirMetodo = (data: IguanacoMedirMetodo) => {
   return async () => {
     try {
-      const response = await Api.post(`/guanaco/medir/`, data);
+      const response = await Api.post(`/guanaco/medir-metodo/`, data);
       return response.data;
     } catch (error) {
-      console.error("Error en getAll:", error);
+      console.error("Error en Post Guanaco Medir por Método:", error);
     }
   };
 };

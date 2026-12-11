@@ -64,7 +64,7 @@ def get_schema(tabla: str):
     if tabla not in TABLAS: raise HTTPException(404, "Tabla no encontrada")
     return TABLAS[tabla]["schema"]
 
-# ==== GUANACO - 3 endpoints ====
+# ==== GUANACO - 2 endpoints ====
 
 @app.post("/guanaco/preparar/")
 def guanaco_preparar(req: schemas.GuanacoPreparar, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
@@ -112,7 +112,6 @@ def guanaco_preparar(req: schemas.GuanacoPreparar, db: Session = Depends(get_db)
 
 @app.post("/guanaco/medir-metodo/")
 def guanaco_medir_metodo(req: schemas.GuanacoMedirMetodo, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    # ENDPOINT 2: Mide todo el metodo. Se puede repetir sin volver a preparar.
     if guanaco_service._config_activa_id is None:
         raise HTTPException(400, "Primero ejecutá /guanaco/preparar/")
     metodo = db.query(models.Metodo).filter(models.Metodo.id == req.metodo_id, models.Metodo.borrado == False).first()
@@ -129,43 +128,21 @@ def guanaco_medir_metodo(req: schemas.GuanacoMedirMetodo, db: Session = Depends(
     except (RuntimeError, TimeoutError, ValueError) as e:
         raise HTTPException(400, str(e))
 
-    cfg = db.query(models.Configuracion).filter(models.Configuracion.id == guanaco_service._config_activa_id).first()
-    total_puntos = sum(c["puntos"] for c in canales_resultado)
-    return {
-        "configuracion_id": guanaco_service._config_activa_id,
-        "configuracion": cfg.nombre if cfg else "",
-        "metodo_id": req.metodo_id,
-        "metodo": metodo.nombre,
-        "simulado": req.simulado,
-        "canales": len(canales_resultado),
-        "total_puntos": total_puntos,
-        "resultados_por_canal": canales_resultado
-    }
+    config_id = cast(int, guanaco_service._config_activa_id)
 
-@app.post("/guanaco/guardar-metodo/")
-def guanaco_guardar_metodo(req: schemas.GuanacoGuardarMetodo, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    # ENDPOINT 3: Boton GUARDAR
-    if not req.canales:
-        raise HTTPException(400, "No hay resultados para guardar")
-    filas = []
-    for canal in req.canales:
-        for r in canal.resultados:
-            filas.append(models.Medicion(
-                configuracion_id=req.configuracion_id,
-                canal_id=canal.canal_id,
-                usuario_id=current_user["user_id"],
-                valor=r.resistencia_ohm,
-                complemento=r.reactancia_ohm,
-                frecuencia=r.frecuencia_hz
-            ))
-    db.add_all(filas)
-    db.commit()
-    return {
-        "message": f"Medición guardada: {len(filas)} puntos en {len(req.canales)} canales",
-        "configuracion_id": req.configuracion_id,
-        "canales": len(req.canales),
-        "puntos": len(filas)
-    }
+    # Solo datos de medicion + nombre del canal. Nada mas.
+    mediciones = []
+    for c in canales_resultado:
+        for r in c["resultados"]:
+            mediciones.append({
+                "canal_id": c["canal_id"],
+                "configuracion_id": config_id,
+                "usuario_id": current_user["user_id"],
+                "valor": r["resistencia_ohm"],
+                "complemento": r["reactancia_ohm"],
+                "frecuencia": r["frecuencia_hz"],
+            })
+    return mediciones
 
 # ==== AUTH ====
 def traer_items(perfil_id: int, db: Session):
