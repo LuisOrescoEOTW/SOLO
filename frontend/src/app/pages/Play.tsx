@@ -24,10 +24,19 @@ import {
 } from "@mui/icons-material";
 import { useCargaInicial } from "../hooks/useCargaInicial";
 import { useEffect, useState, useRef } from "react";
-import { getByCampoValor, multipost, vaciar } from "../../redux/slices/thunks";
+import {
+  getByCampoValor,
+  multipost,
+  postGuanacoPreparar,
+  vaciar,
+} from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
 import { toast } from "react-toastify";
-import type { Imedicion } from "../models/Itablas";
+import type {
+  Iconfiguracion,
+  IguanacoPreparar,
+  Imedicion,
+} from "../models/Itablas";
 import { useExcelExport } from "../hooks/useExcelExport";
 
 export const Play = () => {
@@ -40,18 +49,21 @@ export const Play = () => {
   const configuraciones = useSelector(
     (state: RootState) => state.configuracion.configuracion,
   );
-
-  const [configuracionSeleccionada, setConfiguracionSeleccionada] =
-    useState<any>(null);
-  useEffect(() => {
-    if (configuraciones.length > 0 && !configuracionSeleccionada) {
-      setConfiguracionSeleccionada(configuraciones[0]);
-    }
-  }, [configuraciones, configuracionSeleccionada]);
+  const canales = useSelector((state: RootState) => state.canal.canal);
 
   const columns: GridColDef[] = [
-    { field: "id", headerName: "Id", flex: 1 },
-    { field: "canal", headerName: "Canal", flex: 1 },
+    {
+      field: "canal",
+      headerName: "Canal",
+      flex: 1,
+      renderCell: (params) => (
+        <>
+          {params.row?.canal_id
+            ? canales.find((c) => c.id === params.row.canal_id)?.nombre
+            : "-"}
+        </>
+      ),
+    },
     { field: "valor", headerName: "Resistencia", flex: 1 },
     { field: "complemento", headerName: "Reactancia", flex: 1 },
     { field: "frecuencia", headerName: "Frecuencia", flex: 1 },
@@ -65,185 +77,62 @@ export const Play = () => {
     dispatch(vaciar("canal", actionCreatorMap) as any);
   }, []);
 
-  const [medicionesTomadas, setMedicionesTomadas] = useState<any[]>([]);
-  const [corriendo, setCorriendo] = useState(false);
-  const [pausado, setPausado] = useState(false);
-
-  const abortarRef = useRef<AbortController | null>(null);
-  const pausaRef = useRef(false);
-  const indiceRef = useRef(0);
-
-  const total = canales.length || 0;
-  const actual = medicionesTomadas.length;
-
-  // Recorrido con el indice guardado
-  const correr = async (startIndex: number) => {
-    for (let i = startIndex; i < canales.length; i++) {
-      if (abortarRef.current?.signal.aborted) break;
-
-      // Si está pausado, esperar
-      while (pausaRef.current) {
-        if (abortarRef.current?.signal.aborted) break;
-        await new Promise((r) => setTimeout(r, 200));
-      }
-      if (abortarRef.current?.signal.aborted) break;
-
-      const canal = canales[i];
-      const data = {
-        id: i,
-        valor: Number((Math.random() * 9999).toFixed(2)),
-        complemento: 89657.34,
-        estado: 1,
-        rango: 0,
-        frecuencia: 20,
-        canal_id: canal.id,
-        canal: canal.nombre,
-        inyeccion1: canal.inyeccion1,
-        inyeccion2: canal.inyeccion2,
-        medicion1: canal.medicion1,
-        medicion2: canal.medicion2,
-      };
-
-      await new Promise((r) => setTimeout(r, 150));
-      setMedicionesTomadas((prev) => [...prev, data]);
-      indiceRef.current = i + 1;
-
-      if (indiceRef.current >= canales.length) {
-        break; // llegamos al final, no seguir
-      }
-    }
-    setCorriendo(false);
-    setPausado(false);
-    pausaRef.current = false;
-  };
-
-  // Iniciar
-  const handleIniciar = () => {
-    if (!canales.length) return;
-    if (corriendo && !pausado) return; // ya está corriendo
-
-    // Si estaba pausado reanudar
-    if (pausado) {
-      pausaRef.current = false;
-      setPausado(false);
-      setCorriendo(true);
-      return;
-    }
-    // Si ya terminó todo, reiniciar
-    if (indiceRef.current >= canales.length) {
-      indiceRef.current = 0;
-      setMedicionesTomadas([]);
-    }
-
-    setCorriendo(true);
-    setPausado(false);
-    pausaRef.current = false;
-    abortarRef.current = new AbortController();
-    correr(indiceRef.current);
-  };
-
-  // Pausar
-  const handleTogglePause = () => {
-    if (!corriendo && !pausado) return;
-    const nuevoEstado = !pausado;
-    pausaRef.current = nuevoEstado;
-    setPausado(nuevoEstado);
-  };
-
-  // Parar
-  const handleParar = () => {
-    abortarRef.current?.abort();
-    pausaRef.current = false;
-    setCorriendo(false);
-    setPausado(false);
-    indiceRef.current = 0;
-    setMedicionesTomadas([]);
-  };
-
-  // Guardar
-  const handleGuardar = () => {
-    const data: Imedicion[] = medicionesTomadas.map((m) => ({
-      canal_id: m.canal_id,
-      configuracion_id: configuracionSeleccionada?.id,
-      valor: m.valor,
-      complemento: m.complemento,
-      estado: m.estado,
-      rango: m.rango,
-      frecuencia: m.frecuencia,
-    }));
-    dispatch(multipost("medicion", actionCreatorMap, data, false, false))
-      .then(() => {
-        toast.success("Mediciones guardadas");
-        handleParar();
-      })
-      .catch(() => toast.error("Error al agregar. Posible duplicado"));
-  };
-
-  //Enviar Excel
-  const { exportFromArrays } = useExcelExport();
-  const enviarExcel = () => {
-    // 1. Encabezado
-    const headers = [
-      "Id",
-      "Valor",
-      "Complemento",
-      "Estado",
-      "Rango",
-      "Frecuencia",
-      "Canal",
-      "Inyeccion1",
-      "Inyeccion2",
-      "Medicion1",
-      "Medicion2",
-      "Método",
-      "Configuración",
-      "Frecuencia",
-      "Bias",
-      "Función",
-      "Frecuencia Inicial",
-      "Frecuencia Final",
-      "Frecuencia Cantidad",
-      "Voltaje",
-      "Fecha",
-    ];
-    // 2. Filas
-    const dia = new Date().toLocaleDateString("es-AR");
-    const rows = (medicionesTomadas || []).map((r: any) => [
-      r.id ?? "-",
-      r.valor ?? "-",
-      r.complemento ?? "-",
-      r.estado ?? "-",
-      r.rango ?? "-",
-      r.frecuencia ?? "-",
-      r.canal ?? "-",
-      r.inyeccion1 ?? "-",
-      r.inyeccion2 ?? "-",
-      r.medicion1 ?? "-",
-      r.medicion2 ?? "-",
-      filtroCanales.nombre ?? "-",
-      configuracionSeleccionada.nombre ?? "-",
-      configuracionSeleccionada.frecuencia.nombre ?? "-",
-      configuracionSeleccionada.bias.valor ?? "-",
-      configuracionSeleccionada.funcion.nombre ?? "-",
-      configuracionSeleccionada.frecuencia_inicial ?? "-",
-      configuracionSeleccionada.frecuencia_final ?? "-",
-      configuracionSeleccionada.frecuencia_cantidad ?? "-",
-      configuracionSeleccionada.voltaje ?? "-",
-      dia,
-    ]);
-
-    exportFromArrays(headers, rows, "Mediciones");
-  };
-
   useEffect(() => {
-    handleParar();
-  }, [filtroCanales?.id]);
+    console.log("Canales actualizados:", canales);
+  }, [canales]);
+
+  // Filtro Canales por Método
+  const [filtroCanales, setFiltroCanales] = useState<any>(null);
+  useEffect(() => {
+    if (metodos.length > 0 && !filtroCanales) {
+      setFiltroCanales(metodos[0]);
+    }
+    if (filtroCanales?.id) {
+      dispatch(vaciar("canal", actionCreatorMap) as any);
+      dispatch(vaciar("medicion", actionCreatorMap) as any);
+      dispatch(
+        getByCampoValor(
+          "canal",
+          actionCreatorMap,
+          "metodo_id",
+          filtroCanales.id,
+        ) as any,
+      );
+    }
+  }, [metodos, filtroCanales]);
+
+  const [configuracionSeleccionada, setConfiguracionSeleccionada] =
+    useState<Iconfiguracion | null>(null);
+  useEffect(() => {
+    if (configuraciones.length > 0 && !configuracionSeleccionada) {
+      setConfiguracionSeleccionada(configuraciones[0]);
+    }
+  }, [configuraciones, configuracionSeleccionada]);
 
   const cardStyle = {
     borderRadius: `${theme.shape.borderRadius}px`,
     border: "1px solid" as const,
     borderColor: "grey.200",
     overflow: "hidden" as const,
+  };
+
+  // Calibrar
+  const preparar = () => {
+    if (configuracionSeleccionada) {
+      const resultado = dispatch(
+        postGuanacoPreparar({
+          configuracion_id: configuracionSeleccionada?.id ?? 1,
+          simulado: false,
+        }),
+      )
+        .then(() => {
+          toast.info("Equipo Preparado");
+          console.log(resultado);
+        })
+        .catch(() =>
+          toast.error("Error al preparar el equipo. Intente nuevamente."),
+        );
+    }
   };
 
   return (
@@ -268,7 +157,14 @@ export const Play = () => {
           </Typography>
         </Box>
 
-        <Typography variant="h6">{new Date().toLocaleDateString()}</Typography>
+        {/* <Typography variant="h6">{new Date().toLocaleDateString()}</Typography> */}
+        <Typography variant="h6">
+          {new Date().toLocaleDateString("es-AR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+          })}
+        </Typography>
       </Box>
 
       <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
@@ -300,6 +196,9 @@ export const Play = () => {
                   <TextField {...params} label="Método" />
                 )}
               />
+              <Typography sx={{ fontSize: "0.8rem", mt: 1 }}>
+                Total de Canales: {canales?.length ?? 0}
+              </Typography>
             </Box>
           </Paper>
 
@@ -315,7 +214,7 @@ export const Play = () => {
               <Typography sx={{ fontWeight: 700 }}>Configuración</Typography>
             </Box>
             <Box
-              sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}
+              sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1 }}
             >
               <Autocomplete
                 options={configuraciones || []}
@@ -331,62 +230,89 @@ export const Play = () => {
                 )}
               />
               <Divider />
-              <TextField
-                label="Frecuencia"
-                disabled
-                size="small"
-                value={configuracionSeleccionada?.frecuencia?.nombre ?? ""}
-              />
               <Box
                 sx={{
                   display: "grid",
                   gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
                   gap: 1.5,
-                  mt: 1,
+                  mt: 0.5,
                 }}
               >
                 <TextField
-                  label="Bias"
+                  label="Voltaje"
                   disabled
                   size="small"
-                  value={configuracionSeleccionada?.bias?.valor ?? ""}
+                  value={configuracionSeleccionada?.voltaje?.valor ?? ""}
                 />
                 <TextField
-                  label="Función"
+                  label="Ganancia"
                   disabled
                   size="small"
-                  value={configuracionSeleccionada?.funcion?.nombre ?? ""}
+                  value={configuracionSeleccionada?.ganancia?.valor ?? ""}
                 />
                 <TextField
-                  label="Frecuencia Inicial"
+                  label="Resistencia"
+                  disabled
+                  size="small"
+                  value={
+                    configuracionSeleccionada?.resistencia
+                      ? configuracionSeleccionada.resistencia.tipo +
+                        " - " +
+                        configuracionSeleccionada.resistencia.nombre +
+                        " - " +
+                        configuracionSeleccionada.resistencia.valor
+                      : ""
+                  }
+                />
+                <TextField
+                  label="Ciclos"
+                  disabled
+                  size="small"
+                  value={configuracionSeleccionada?.ciclos ?? ""}
+                />
+                <TextField
+                  label="Reloj"
+                  disabled
+                  size="small"
+                  value={configuracionSeleccionada?.reloj ?? ""}
+                />
+                <TextField
+                  label="Repetición"
+                  disabled
+                  size="small"
+                  value={configuracionSeleccionada?.repeticion ?? ""}
+                />
+                <TextField
+                  label="Inicial"
                   disabled
                   size="small"
                   value={configuracionSeleccionada?.frecuencia_inicial ?? ""}
                 />
                 <TextField
-                  label="Frecuencia Final"
+                  label="Incremento"
                   disabled
                   size="small"
-                  value={configuracionSeleccionada?.frecuencia_final ?? ""}
+                  value={configuracionSeleccionada?.frecuencia_incremento ?? ""}
                 />
                 <TextField
-                  label="Frecuencia Cantidad"
+                  label="Puntos"
                   disabled
                   size="small"
-                  value={configuracionSeleccionada?.frecuencia_cantidad ?? ""}
-                />
-                <TextField
-                  label="Voltaje"
-                  disabled
-                  size="small"
-                  value={configuracionSeleccionada?.voltaje ?? ""}
+                  value={configuracionSeleccionada?.frecuencia_puntos ?? ""}
                 />
               </Box>
             </Box>
           </Paper>
+          <Button
+            onClick={() => preparar()}
+            variant="contained"
+            color="success"
+          >
+            Calibrar
+          </Button>
         </Box>
 
-        <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+        {/* <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
           <Paper
             sx={{
               ...cardStyle,
@@ -497,7 +423,7 @@ export const Play = () => {
               }}
             />
           </Paper>
-        </Box>
+        </Box> */}
       </Box>
     </Box>
   );
