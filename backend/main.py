@@ -13,6 +13,9 @@ from datetime import datetime, timedelta
 from auth import hash_password, verify_password, create_access_token, get_current_user
 from typing import List
 import guanaco_service
+import json
+from starlette.middleware.base import BaseHTTPMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
 
 load_dotenv()
 FRONTEND_URL = os.getenv("FRONTEND_URL","")
@@ -34,6 +37,28 @@ origins = [
     "http://localhost:7081",
 ]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+# Quitar password de la respuesta JSON
+def _sin_password(dato):
+    if isinstance(dato, dict):
+        return {k: _sin_password(v) for k, v in dato.items() if k != "password"}
+    if isinstance(dato, list):
+        return [_sin_password(v) for v in dato]
+    return dato
+async def quitar_password(request, call_next):
+    respuesta = await call_next(request)
+    if request.url.path.startswith("/guanaco/"):
+        return respuesta  # streaming: no tocar, si no se bufferiza entero
+    if "application/json" not in respuesta.headers.get("content-type", ""):
+        return respuesta
+    cuerpo = b"".join([trozo async for trozo in respuesta.body_iterator])
+    try:
+        datos = json.loads(cuerpo)
+    except ValueError:
+        return JSONResponse(content=json.loads(cuerpo) if cuerpo else None,
+                            status_code=respuesta.status_code)
+    return JSONResponse(content=_sin_password(datos), status_code=respuesta.status_code)
+app.add_middleware(BaseHTTPMiddleware, dispatch=quitar_password)
 
 def get_db():
     db = SessionLocal()
@@ -100,7 +125,9 @@ def guanaco_preparar(req: schemas.GuanacoPreparar, db: Session = Depends(get_db)
         )
     except (RuntimeError, TimeoutError, ValueError) as e:
         raise HTTPException(400, str(e))
-
+    except Exception as e:
+        raise HTTPException(500, f"Error de conexión con Guanaco: {e}")
+        
     return {
         "message": f"Equipo preparado: {cfg.nombre} + calibrado con {cal.nombre} = {cal.valor} Ω",
         "configuracion_id": cfg.id,
@@ -117,32 +144,33 @@ def guanaco_medir_metodo(req: schemas.GuanacoMedirMetodo, db: Session = Depends(
     metodo = db.query(models.Metodo).filter(models.Metodo.id == req.metodo_id, models.Metodo.borrado == False).first()
     if not metodo:
         raise HTTPException(404, "Método no encontrado")
-
     canales_db = db.query(models.Canal).filter(models.Canal.metodo_id == req.metodo_id, models.Canal.borrado == False).order_by(models.Canal.id).all()
     if not canales_db:
         raise HTTPException(404, "El método no tiene canales")
     canales = [{"id": c.id, "nombre": c.nombre, "inyeccion": c.inyeccion, "medicion": c.medicion} for c in canales_db]
-
-    try:
-        canales_resultado = guanaco_service.medir_metodo(canales, simulado=req.simulado)
-    except (RuntimeError, TimeoutError, ValueError) as e:
-        raise HTTPException(400, str(e))
-
     config_id = cast(int, guanaco_service._config_activa_id)
+    usuario_id = current_user["user_id"]
 
-    # Solo datos de medicion + nombre del canal. Nada mas.
-    mediciones = []
-    for c in canales_resultado:
-        for r in c["resultados"]:
-            mediciones.append({
-                "canal_id": c["canal_id"],
-                "configuracion_id": config_id,
-                "usuario_id": current_user["user_id"],
-                "valor": r["resistencia_ohm"],
-                "complemento": r["reactancia_ohm"],
-                "frecuencia": r["frecuencia_hz"],
-            })
-    return mediciones
+    def generar():
+        # Una linea JSON por canal, apenas termina de medirlo (NDJSON).
+        # Cada linea es la lista de 96 mediciones de ese canal,
+        # lista para acumular y mandar al masivo.
+        try:
+            for c in guanaco_service.medir_metodo(canales, simulado=req.simulado):
+                mediciones = [{
+                    "canal_id": c["canal_id"],
+                    "configuracion_id": config_id,
+                    "usuario_id": usuario_id,
+                    "valor": r["resistencia_ohm"],
+                    "complemento": r["reactancia_ohm"],
+                    "frecuencia": r["frecuencia_hz"],
+                } for r in c["resultados"]]
+                yield json.dumps(mediciones) + "\n"
+        except Exception as e:
+            # Ya salio el 200, no se puede cambiar: el error va como ultima linea
+            yield json.dumps({"error": str(e)}) + "\n"
+
+    return StreamingResponse(generar(), media_type="application/x-ndjson")
 
 # ==== AUTH ====
 def traer_items(perfil_id: int, db: Session):

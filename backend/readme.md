@@ -4,7 +4,7 @@
 
 # Entorno:
 
-    source venv/bin/activate
+    source .venv/bin/activate
 
 # Instalar las dependencias:
 
