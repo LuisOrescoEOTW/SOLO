@@ -38,28 +38,6 @@ origins = [
 ]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
-# Quitar password de la respuesta JSON
-def _sin_password(dato):
-    if isinstance(dato, dict):
-        return {k: _sin_password(v) for k, v in dato.items() if k != "password"}
-    if isinstance(dato, list):
-        return [_sin_password(v) for v in dato]
-    return dato
-async def quitar_password(request, call_next):
-    respuesta = await call_next(request)
-    if request.url.path.startswith("/guanaco/"):
-        return respuesta  # streaming: no tocar, si no se bufferiza entero
-    if "application/json" not in respuesta.headers.get("content-type", ""):
-        return respuesta
-    cuerpo = b"".join([trozo async for trozo in respuesta.body_iterator])
-    try:
-        datos = json.loads(cuerpo)
-    except ValueError:
-        return JSONResponse(content=json.loads(cuerpo) if cuerpo else None,
-                            status_code=respuesta.status_code)
-    return JSONResponse(content=_sin_password(datos), status_code=respuesta.status_code)
-app.add_middleware(BaseHTTPMiddleware, dispatch=quitar_password)
-
 def get_db():
     db = SessionLocal()
     try: yield db
@@ -88,6 +66,13 @@ def get_model(tabla: str):
 def get_schema(tabla: str):
     if tabla not in TABLAS: raise HTTPException(404, "Tabla no encontrada")
     return TABLAS[tabla]["schema"]
+def responder(tabla, datos):
+    schema = get_schema(tabla)
+    if datos is None or isinstance(datos, dict):
+        return datos
+    if isinstance(datos, list):
+        return [schema.model_validate(d) for d in datos]
+    return schema.model_validate(datos)
 
 # ==== GUANACO - 2 endpoints ====
 
@@ -285,44 +270,44 @@ async def enviar_correo_aviso(registro: schemas.Aviso, background_tasks: Backgro
 # 1. LISTAS
 @app.get("/{tabla}/")
 def listar_tabla(tabla: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).get_all(db)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_all(db))
 
 @app.get("/{tabla}/relaciones/")
 def listar_relaciones(tabla: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).get_all_relaciones(db)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_all_relaciones(db))
 
 # 2. POR CAMPO
 @app.get("/{tabla}/{campo}/{valor}/campo/relaciones/")
 def obtener_por_campo_y_id_relaciones(tabla: str, campo: str, valor: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).get_by_campo_y_id_relaciones(db, campo, valor)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_by_campo_y_id_relaciones(db, campo, valor))
 
 @app.get("/{tabla}/{campo}/{valor}/campo/")
 def obtener_por_campo_y_id(tabla: str, campo: str, valor: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).get_by_campo_y_id(db, campo, valor)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_by_campo_y_id(db, campo, valor))
 
 # 3. COMPUESTAS con relaciones (4 segmentos)
 @app.get("/{tabla}/{pk1}/{pk2}/relaciones/")
 def obtener_compuesto_rel(tabla: str, pk1: int, pk2: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
     if tabla not in ["selector_configuracion", "item_perfil"]:
         raise HTTPException(404, "Esta ruta es solo para tablas con PK compuesta")
-    return CRUDBase(get_model(tabla)).get_by_composite(db, pk1, pk2, True)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_by_composite(db, pk1, pk2, True))
 
 # 4. SIMPLE con relaciones (3 segmentos)
 @app.get("/{tabla}/{id}/relaciones/")
 def obtener_por_id_relaciones(tabla: str, id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).get_by_id_relaciones(db, id)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_by_id_relaciones(db, id))
 
 # 5. COMPUESTAS sin relaciones (3 segmentos)
 @app.get("/{tabla}/{pk1}/{pk2}/")
 def obtener_compuesto(tabla: str, pk1: int, pk2: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
     if tabla not in ["selector_configuracion", "item_perfil"]:
         raise HTTPException(404, "Esta ruta es solo para tablas con PK compuesta")
-    return CRUDBase(get_model(tabla)).get_by_composite(db, pk1, pk2, False)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_by_composite(db, pk1, pk2, False))
 
 # 6. SIMPLE sin relaciones (2 segmentos)
 @app.get("/{tabla}/{id}/")
 def obtener_por_id(tabla: str, id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).get_by_id(db, id)
+    return responder(tabla, CRUDBase(get_model(tabla)).get_by_id(db, id))
 
 # --- ABM ---
 @app.post("/{tabla}/masivo/")
@@ -346,21 +331,21 @@ def crear_masivo(
     if errores:
         raise HTTPException(422, {"message": "Errores de validación", "errores": errores})
     resultado = CRUDBase(model).create_many(db, objs_validados)
-    return {"creados": len(resultado), "data": resultado}
+    return {"creados": len(resultado), "data": responder(tabla, resultado)}
 
 @app.post("/{tabla}/")
 def crear(tabla: str, registro: dict, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).create(db, get_schema(tabla)(**registro))
+    return responder(tabla, CRUDBase(get_model(tabla)).create(db, get_schema(tabla)(**registro)))
 
 @app.put("/{tabla}/{pk1}/{pk2}/")
 def actualizar_compuesto(tabla: str, pk1: int, pk2: int, registro: dict, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
     if tabla not in ["selector_configuracion", "item_perfil"]:
         raise HTTPException(404, "Esta ruta es solo para tablas con PK compuesta")
-    return CRUDBase(get_model(tabla)).update_composite(db, pk1, pk2, get_schema(tabla)(**registro))
+    return responder(tabla, CRUDBase(get_model(tabla)).update_composite(db, pk1, pk2, get_schema(tabla)(**registro)))
 
 @app.put("/{tabla}/{id}/")
 def actualizar(tabla: str, id: int, registro: dict, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).update(db, id, get_schema(tabla)(**registro))
+    return responder(tabla, CRUDBase(get_model(tabla)).update(db, id, get_schema(tabla)(**registro)))
 
 @app.delete("/{tabla}/{pk1}/{pk2}/fisico/")
 def borrar_compuesto_fisico(tabla: str, pk1: int, pk2: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
@@ -370,7 +355,7 @@ def borrar_compuesto_fisico(tabla: str, pk1: int, pk2: int, db: Session = Depend
 
 @app.delete("/{tabla}/{id}/fisico/")
 def borrar_fisico(tabla: str, id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    return CRUDBase(get_model(tabla)).delete(db, id)
+    return responder(tabla, CRUDBase(get_model(tabla)).delete(db, id))
 
 @app.delete("/{tabla}/{pk1}/{pk2}/")
 def borrar_compuesto(tabla: str, pk1: int, pk2: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):

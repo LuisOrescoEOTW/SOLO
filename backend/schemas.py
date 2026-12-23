@@ -60,6 +60,10 @@ class UsuarioBase(BaseModel):
 #    password: str | None = None
 class UsuarioResponse(UsuarioBase):
    id: Optional[int] = None
+   foto: Optional[str] = None
+   intentos: int = 0
+   bloqueado: datetime | None = None
+   vencimiento: datetime | None = None
    perfil: Optional[Perfil] = None  # relación
 class LoginRequest(BaseModel):
    email: EmailStr
@@ -78,6 +82,7 @@ class Usuario(BaseModel):
    foto: Optional[str] = None
    intentos: int
    bloqueado: datetime | None = None
+   vencimiento: datetime | None = None
    borrado: bool | None = False
    perfil: Optional[Perfil] = None  # relación
    # fechacreacion: datetime | None = None
