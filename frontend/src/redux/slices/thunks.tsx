@@ -292,18 +292,60 @@ export const postGuanacoPreparar = (data: IguanacoPreparar) => {
       return response.data;
     } catch (error) {
       console.error("Error en Post Guanaco Preparar:", error);
+      throw error;
     }
   };
 };
 
-// MEDIR
-export const postGuanacoMedirMetodo = (data: IguanacoMedirMetodo) => {
+// MEDIR: el backend responde en streaming, una línea JSON por canal.
+// onLinea se llama apenas llega cada canal, no espera a que termine todo.
+export const postGuanacoMedirMetodo = (
+  data: IguanacoMedirMetodo,
+  onLinea: (linea: any) => void,
+) => {
   return async () => {
+    let procesado = 0; // hasta dónde ya leímos del texto acumulado
+    let resto = ""; // línea incompleta que quedó a mitad de camino
     try {
-      const response = await Api.post(`/guanaco/medir-metodo/`, data);
-      return response.data;
+      await Api.post(`/guanaco/medir-metodo/`, data, {
+        onDownloadProgress: (e: any) => {
+          const texto: string = e.event.target.responseText;
+          const nuevo = resto + texto.slice(procesado);
+          procesado = texto.length;
+          const lineas = nuevo.split("\n");
+          resto = lineas.pop() ?? ""; // la última puede venir cortada
+          lineas
+            .filter((l) => l.trim())
+            .forEach((l) => onLinea(JSON.parse(l)));
+        },
+      });
     } catch (error) {
       console.error("Error en Post Guanaco Medir por Método:", error);
+      throw error;
     }
+  };
+};
+
+// PAUSAR
+export const postGuanacoPausar = () => {
+  return async () => {
+    const response = await Api.post(`/guanaco/pausar/`);
+    return response.data;
+  };
+};
+
+// REANUDAR
+export const postGuanacoReanudar = () => {
+  return async () => {
+    const response = await Api.post(`/guanaco/reanudar/`);
+    return response.data;
+  };
+};
+
+// DETENER
+export const postGuanacoDetener = () => {
+  return async () => {
+    const response = await Api.post(`/guanaco/detener/`);
+    return response.data;
   };
 };

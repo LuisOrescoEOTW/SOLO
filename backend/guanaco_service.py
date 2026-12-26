@@ -6,7 +6,7 @@
 #   Calculo:  Z = RCAL * D_CAL / D_DUT   (en Python, no en el firmware)
 # Guardar se hace con el generico /medicion/masivo/
 
-import time, json, math, contextlib, io
+import time, json, math, contextlib, io, threading
 from typing import Optional
 
 # --- Valores seteables ---
@@ -23,6 +23,22 @@ _config_activa: Optional[dict] = None
 _config_activa_id: Optional[int] = None
 _calibracion: Optional[list] = None   # [(freq, re, im), ...] crudo del RCAL
 _rcal_valor: Optional[float] = None   # ohm de la tabla Calibracion
+_detener = threading.Event()
+_pausado = threading.Event()
+
+def reiniciar_control():
+    _detener.clear()
+    _pausado.clear()
+
+def pausar():
+    _pausado.set()
+
+def reanudar():
+    _pausado.clear()
+
+def detener():
+    _detener.set()
+    _pausado.clear()  # si estaba pausado, sale de la espera y para
 
 def _abrir_puerto(simulado=False):
     if simulado:
@@ -83,6 +99,7 @@ def preparar(config_dict, calibracion_tipo, calibracion_valor, simulado=False):
                         f"voltage {cfg['voltaje_valor']}",
                         f"gain {cfg['ganancia_valor']}",
                         f"settcycles {cfg['ciclos']}",
+                        f"setclk {0 if cfg['reloj'] == 16000000 else 1}",
                         f"setrfb {cfg['rfb_tipo']}",
                         "outfmt json",
                         "cplxfmt 0"]:
@@ -123,13 +140,20 @@ def medir_metodo(canales, simulado=False):
     try:
         anterior = None
         for c in canales:
+            # Desconectar el canal anterior antes de pausar o parar
+            if anterior and matriz:
+                matriz.set_switch(anterior["inyeccion"], 0, False)
+                matriz.set_switch(anterior["medicion"], 1, False)
+                anterior = None
+            # Pausa real: espera acá sin medir el próximo canal
+            while _pausado.is_set() and not _detener.is_set():
+                time.sleep(0.2)
+            if _detener.is_set():
+                break
             if simulado:
                 medido = _mock(cfg)
             else:
                 _enviar(puerto, "select -1")
-                if anterior:
-                    matriz.set_switch(anterior["inyeccion"], 0, False)
-                    matriz.set_switch(anterior["medicion"], 1, False)
                 matriz.set_switch(c["inyeccion"], 0, True)
                 matriz.set_switch(c["medicion"], 1, True)
                 time.sleep(ESPERA_CONMUTAR)
@@ -156,9 +180,6 @@ def medir_metodo(canales, simulado=False):
             # <-- aca entrega el canal y sigue midiendo el proximo
             yield {"canal_id": c["id"], "canal": c["nombre"],
                    "puntos": len(resultados), "resultados": resultados}
-        if anterior and matriz:
-            matriz.set_switch(anterior["inyeccion"], 0, False)
-            matriz.set_switch(anterior["medicion"], 1, False)
     finally:
         if matriz:
             with contextlib.redirect_stdout(io.StringIO()):

@@ -135,6 +135,7 @@ def guanaco_medir_metodo(req: schemas.GuanacoMedirMetodo, db: Session = Depends(
     canales = [{"id": c.id, "nombre": c.nombre, "inyeccion": c.inyeccion, "medicion": c.medicion} for c in canales_db]
     config_id = cast(int, guanaco_service._config_activa_id)
     usuario_id = current_user["user_id"]
+    guanaco_service.reiniciar_control()
 
     def generar():
         # Una linea JSON por canal, apenas termina de medirlo (NDJSON).
@@ -156,6 +157,22 @@ def guanaco_medir_metodo(req: schemas.GuanacoMedirMetodo, db: Session = Depends(
             yield json.dumps({"error": str(e)}) + "\n"
 
     return StreamingResponse(generar(), media_type="application/x-ndjson")
+
+
+@app.post("/guanaco/pausar/")
+def guanaco_pausar(current_user: dict = Depends(get_current_user)):
+    guanaco_service.pausar()
+    return {"pausado": True}
+
+@app.post("/guanaco/reanudar/")
+def guanaco_reanudar(current_user: dict = Depends(get_current_user)):
+    guanaco_service.reanudar()
+    return {"pausado": False}
+
+@app.post("/guanaco/detener/")
+def guanaco_detener(current_user: dict = Depends(get_current_user)):
+    guanaco_service.detener()
+    return {"detenido": True}
 
 # ==== AUTH ====
 def traer_items(perfil_id: int, db: Session):
