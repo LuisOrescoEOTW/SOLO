@@ -298,6 +298,27 @@ def listar_relaciones(tabla: str, db: Session = Depends(get_db), current_user: d
 def obtener_por_campo_y_id_relaciones(tabla: str, campo: str, valor: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
     return responder(tabla, CRUDBase(get_model(tabla)).get_by_campo_y_id_relaciones(db, campo, valor))
 
+# 2b. POR RANGO DE FECHAS (fecha_creacion)
+@app.get("/{tabla}/fecha/{desde}/{hasta}/relaciones/")
+def obtener_por_fecha_relaciones(tabla: str, desde: str, hasta: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    model = get_model(tabla)
+    if not hasattr(model, "fecha_creacion"):
+        raise HTTPException(400, f"La tabla {tabla} no tiene fecha_creacion")
+    try:
+        f_desde = datetime.strptime(desde, "%Y-%m-%d")
+        f_hasta = datetime.strptime(hasta, "%Y-%m-%d") + timedelta(days=1)
+    except ValueError:
+        raise HTTPException(400, "Formato de fecha inválido, usar YYYY-MM-DD")
+    if f_hasta <= f_desde:
+        raise HTTPException(400, "La fecha hasta debe ser mayor o igual a desde")
+    query = db.query(model).filter(
+        model.fecha_creacion >= f_desde,
+        model.fecha_creacion < f_hasta,  # menor que el día siguiente: incluye el hasta entero
+    )
+    if hasattr(model, "borrado"):
+        query = query.filter(model.borrado == False)
+    return responder(tabla, query.order_by(model.fecha_creacion).all())
+    
 @app.get("/{tabla}/{campo}/{valor}/campo/")
 def obtener_por_campo_y_id(tabla: str, campo: str, valor: str, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
     return responder(tabla, CRUDBase(get_model(tabla)).get_by_campo_y_id(db, campo, valor))

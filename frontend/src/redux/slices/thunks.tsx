@@ -64,6 +64,30 @@ export const getByCampoValor = (
   };
 };
 
+//Get Tabla - Rango de fechas con relaciones
+export const getByFechaRelaciones = (
+  tabla: any,
+  actionCreatorMap: any,
+  desde: string,
+  hasta: string,
+) => {
+  return async (dispatch: AppDispatch) => {
+    try {
+      const { data } = await Api.get(
+        `/${tabla}/fecha/${desde}/${hasta}/relaciones/`,
+      );
+      const actionCreator = actionCreatorMap[tabla];
+      if (actionCreator) {
+        dispatch(actionCreator({ [tabla]: data }));
+      } else {
+        console.error(`No actionCreator encontrado en tabla: ${tabla}`);
+      }
+    } catch (error) {
+      console.error("Error en getByFechaRelaciones:", error);
+    }
+  };
+};
+
 //Get Tabla - Campo - Valor con relaciones
 export const getByCampoValorRelaciones = (
   tabla: any,

@@ -27,7 +27,7 @@ export const Configuracion = () => {
     {
       field: "voltaje.valor",
       headerName: "Voltaje",
-      flex: 1,
+      flex: 0.6,
       renderCell: (params) => (
         <>{params.row?.voltaje?.valor ?? "Sin voltaje"}</>
       ),
@@ -35,7 +35,7 @@ export const Configuracion = () => {
     {
       field: "ganancia.valor",
       headerName: "Ganancia",
-      flex: 1,
+      flex: 0.6,
       renderCell: (params) => (
         <>{params.row?.ganancia?.valor ?? "Sin ganancia"}</>
       ),
@@ -43,7 +43,7 @@ export const Configuracion = () => {
     {
       field: "resistencia.nombre",
       headerName: "Resistencia",
-      flex: 1,
+      flex: 0.7,
       renderCell: (params) => (
         <>{params.row?.resistencia?.nombre ?? "Sin resistencia"}</>
       ),
@@ -67,21 +67,21 @@ export const Configuracion = () => {
     {
       field: "usuario.nombre",
       headerName: "Usuario",
-      flex: 1,
+      flex: 0.7,
       renderCell: (params) => (
         <>{params.row?.usuario?.nombre ?? "Sin usuario"}</>
       ),
     },
-    { field: "ciclos", headerName: "Ciclos", flex: 1 },
-    { field: "reloj", headerName: "Reloj", flex: 1 },
-    { field: "repeticion", headerName: "Repetición", flex: 1 },
-    { field: "frecuencia_inicial", headerName: "Inicial", flex: 1 },
+    { field: "ciclos", headerName: "Ciclos", flex: 0.5 },
+    { field: "reloj", headerName: "Reloj", flex: 0.7 },
+    { field: "repeticion", headerName: "Repetición", flex: 0.7 },
+    { field: "frecuencia_inicial", headerName: "Inicial", flex: 0.5 },
     {
       field: "frecuencia_incremento",
       headerName: "Incremento",
-      flex: 1,
+      flex: 0.8,
     },
-    { field: "frecuencia_puntos", headerName: "Puntos", flex: 1 },
+    { field: "frecuencia_puntos", headerName: "Puntos", flex: 0.5 },
     {
       field: "acciones",
       headerName: "Acciones",
