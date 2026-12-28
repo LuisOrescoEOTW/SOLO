@@ -3,10 +3,10 @@ WORKDIR /app
 RUN corepack enable
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY .yarn ./.yarn
-RUN yarn install --immutable
+RUN yarn install --network-timeout 600000 --network-concurrency 4
 COPY . .
 ENV VITE_API_URL=/api
-RUN yarn build
+RUN yarn vite build
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
