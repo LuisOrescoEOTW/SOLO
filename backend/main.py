@@ -14,8 +14,7 @@ from auth import hash_password, verify_password, create_access_token, get_curren
 from typing import List
 import guanaco_service
 import json
-from starlette.middleware.base import BaseHTTPMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 
 load_dotenv()
 FRONTEND_URL = os.getenv("FRONTEND_URL","")

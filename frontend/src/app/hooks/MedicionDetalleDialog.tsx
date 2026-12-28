@@ -8,14 +8,13 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import { ElectricalServices, Settings, SwapHoriz } from "@mui/icons-material";
+import { ElectricalServices, Settings } from "@mui/icons-material";
 
 interface Props {
   detalle: any;
   onClose: () => void;
 }
 
-// Cajita de un dato: etiqueta chica arriba, valor en negrita abajo
 const Dato = ({ etiqueta, valor }: { etiqueta: string; valor: any }) => (
   <Box
     sx={{
@@ -58,9 +57,7 @@ export const MedicionDetalleDialog = ({ detalle, onClose }: Props) => {
       open={!!detalle}
       onClose={onClose}
       fullWidth
-      // slotProps={{ paper: { sx: { borderRadius: 2, overflow: "hidden" } } }}
     >
-      {/* Barra superior igual a las pantallas */}
       <DialogTitle
         sx={{
           display: "flex",

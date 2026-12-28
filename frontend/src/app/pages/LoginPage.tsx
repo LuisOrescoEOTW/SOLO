@@ -4,7 +4,6 @@ import logo from "../images/user.png";
 import { LoginPageIniciar } from "./LoginPageIniciar";
 import { LoginPageIniciarCambiarPass } from "./LoginPageCambiarPass";
 import { LoginPageHabil } from "./LoginPageHabil";
-// import imagenLogin from "../images/Presentar.jpeg";
 
 export const LoginPage = () => {
   const [cambiarPass, setCambiarPass] = useState(0);

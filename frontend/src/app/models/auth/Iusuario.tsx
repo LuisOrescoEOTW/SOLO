@@ -14,11 +14,3 @@ export interface Iusuario {
   borrado?: boolean | false;
   items?: string[];
 }
-
-// theme.palette.primary.main
-// theme.palette.secondary.main
-// theme.palette.success.main
-// theme.palette.error.main
-// theme.palette.background.paper
-// theme.palette.text.primary
-// theme.palette.text.secondary

@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta, timezone
 import os
 
-from jose import jwt
 from pwdlib import PasswordHash
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer

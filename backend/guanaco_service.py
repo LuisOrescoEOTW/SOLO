@@ -1,28 +1,19 @@
-# guanaco_service.py
-# CN0565 + Guanaco Mini - Servicio para SOLO
-# Replica cn0565_gmini_complejo_v1.py:
-#   Preparar: vdda 1 + configurar + select RCAL + sweep de calibracion
-#   Medir:    por canal, cerrar matriz + select DUT1 (2) + sweep
-#   Calculo:  Z = RCAL * D_CAL / D_DUT   (en Python, no en el firmware)
-# Guardar se hace con el generico /medicion/masivo/
-
 import time, json, math, contextlib, io, threading
 from typing import Optional
 
 # --- Valores seteables ---
 PUERTO = "/dev/serial0"
 BAUD = 115200
-DUT1 = 2                 # canal DUT1 del Guanaco, entre Y0 e Y1
+DUT1 = 2                 
 ESPERA_PUERTO = 1.0
-ESPERA_CALIBRAR = 0.5    # despues de select RCAL, antes del sweep
-ESPERA_CONMUTAR = 0.3    # despues de cerrar la matriz, antes de select DUT1
-TIMEOUT_SWEEP = 180      # el sweep de 96 puntos tarda, no cortar antes
+ESPERA_CALIBRAR = 0.5    
+ESPERA_CONMUTAR = 0.3    
+TIMEOUT_SWEEP = 180      
 
-# --- Estado entre llamados ---
 _config_activa: Optional[dict] = None
 _config_activa_id: Optional[int] = None
-_calibracion: Optional[list] = None   # [(freq, re, im), ...] crudo del RCAL
-_rcal_valor: Optional[float] = None   # ohm de la tabla Calibracion
+_calibracion: Optional[list] = None   
+_rcal_valor: Optional[float] = None   
 _detener = threading.Event()
 _pausado = threading.Event()
 
@@ -38,7 +29,7 @@ def reanudar():
 
 def detener():
     _detener.set()
-    _pausado.clear()  # si estaba pausado, sale de la espera y para
+    _pausado.clear()  
 
 def _abrir_puerto(simulado=False):
     if simulado:

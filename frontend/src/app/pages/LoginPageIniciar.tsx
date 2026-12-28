@@ -20,7 +20,6 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { authLogin } from "../../redux/slices/authThunks";
-// import imagenLogin from "../images/Presentar.jpeg";
 
 interface Props {
   onCambiarPassword: () => void;

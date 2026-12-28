@@ -1,0 +1,24 @@
+services:
+  backend:
+    image: ${DOCKERHUB_USER}/solo-backend:latest
+    build: ./backend
+    container_name: solo-backend
+    restart: unless-stopped
+    network_mode: host
+    env_file: ./backend/.env
+    devices:
+      - /dev/i2c-1:/dev/i2c-1
+    group_add:
+      - "988"
+
+  frontend:
+    image: ${DOCKERHUB_USER}/solo-frontend:latest
+    build: ./frontend
+    container_name: solo-frontend
+    restart: unless-stopped
+    ports:
+      - "3101:3101"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - backend

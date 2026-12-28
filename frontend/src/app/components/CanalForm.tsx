@@ -5,16 +5,14 @@ import {
   DialogContent,
   DialogTitle,
   FormControl,
-  FormControlLabel,
   FormHelperText,
   InputLabel,
   MenuItem,
   Select,
-  Switch,
   TextField,
   useTheme,
 } from "@mui/material";
-import type { Icanal, Imetodo } from "../models/Itablas";
+import type { Icanal } from "../models/Itablas";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../redux/store";
 import { Controller, useForm } from "react-hook-form";

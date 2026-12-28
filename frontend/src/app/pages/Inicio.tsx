@@ -1,6 +1,5 @@
 import { Box } from "@mui/material";
 
-// Loader tipo burbuja: punto central + anillo que se expande
 export const LoaderBurbuja = ({
   size = 18,
   color = "#C0392B",
@@ -18,11 +17,10 @@ export const LoaderBurbuja = ({
       "&::before": {
         content: '""',
         position: "absolute",
-        inset: "35%", // tamaño del punto respecto al total
+        inset: "35%",
         borderRadius: "50%",
         bgcolor: color,
       },
-      // Anillo que se expande y desaparece
       "&::after": {
         content: '""',
         position: "absolute",
@@ -39,7 +37,6 @@ export const LoaderBurbuja = ({
   />
 );
 
-// Loader tomografía: 16 electrodos en anillo, par de inyección girando
 export const LoaderTomografia = ({
   size = 200,
   color = "#C0392B",
@@ -83,7 +80,6 @@ export const LoaderTomografia = ({
         {/* Anillo base */}
         <circle cx="50" cy="50" r="42" fill="none" stroke="#D9D9D9" strokeWidth="1" />
 
-        {/* Anillo interno punteado, gira al revés */}
         <g className="giro-inverso">
           <circle
             cx="50"
@@ -97,12 +93,10 @@ export const LoaderTomografia = ({
           />
         </g>
 
-        {/* Los 16 electrodos fijos */}
         {electrodos.map((e, i) => (
           <circle key={i} cx={e.x} cy={e.y} r="2.2" fill="#5B7A99" />
         ))}
 
-        {/* Par de inyección opuesto, girando */}
         <g className="giro">
           <line
             x1="50"
@@ -117,7 +111,6 @@ export const LoaderTomografia = ({
           <circle cx="50" cy="92" r="3.6" fill={color} />
         </g>
 
-        {/* Centro */}
         <circle cx="50" cy="50" r="2.5" fill={color} />
       </svg>
     </Box>
