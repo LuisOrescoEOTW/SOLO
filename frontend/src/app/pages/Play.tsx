@@ -16,7 +16,7 @@ import {
   vaciar,
 } from "../../redux/slices/thunks";
 import { actionCreatorMap } from "../../redux/actionCreatorMap";
-import { Cancel, CheckCircle, CleaningServices, Contactless, FileDownload, Pause, PlayArrow, Save, SaveAlt, Stop } from "@mui/icons-material";
+import { Cancel, CheckCircle, CleaningServices, Contactless, Pause, PlayArrow, Save, Stop } from "@mui/icons-material";
 import type { IguanacoMedirMetodo, IguanacoPreparar } from "../models/Itablas";
 import { toast } from "react-toastify";
 

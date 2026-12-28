@@ -11,7 +11,6 @@ import {
   Lock,
   Visibility,
   VisibilityOff,
-  WaterfallChart,
 } from "@mui/icons-material";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../redux/store";
